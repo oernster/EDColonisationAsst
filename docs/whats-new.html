@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new - EDCA</title>
+<meta name="description" content="EDCA's release history: one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css?v=006a7c1e0a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EDCA">
+<meta property="og:title" content="What's new - EDCA">
+<meta property="og:description" content="EDCA's release history: one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<meta property="og:url" content="https://ernster.dev/EDColonisationAsst/whats-new.html">
+<meta property="og:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What's new - EDCA">
+<meta name="twitter:description" content="EDCA's release history: one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<meta name="twitter:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
+<link rel="canonical" href="https://ernster.dev/EDColonisationAsst/whats-new.html">
+<meta name="author" content="Oliver Ernster">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f1013">
+<script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
+<script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/edca-icon.png" alt="">EDCA</a>
+      <nav>
+      <a href="./">Home</a>
+      <a href="features.html">Features</a>
+      <a href="why.html">Why it exists</a>
+      <a href="whats-new.html" aria-current="page">What's new</a>
+      <a href="download.html">Download</a>
+    </nav>
+      <span class="spacer"></span>
+      <a href="https://github.com/oernster/EDColonisationAsst">GitHub</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1>What's new</h1>
+      <p>Recent releases have turned the fleet carrier view into a view of the carrier itself, moved update checks to the tray where an installer can actually run, brought EDCA to Linux as a Flatpak and stopped shipping it as a packed executable that a virus scanner quarantined. The newest releases restore live updates in the installed builds, keep your settings across upgrades, read one journal folder everywhere and stop other websites from reaching EDCA through your browser.</p>
+    </header>
+
+    <section>
+      <h2>Changelog</h2>
+      <div class="changelog">
+
+        <div class="card">
+          <div class="ver-tag">v3.7.0</div>
+          <h3>One journal folder, settings that survive upgrades</h3>
+          <ul>
+            <li>A journal folder you set in Settings is now the one every view reads; a folder that does not exist is reported rather than quietly swapped for another</li>
+            <li>Installing, reinstalling or repairing no longer puts your settings back to the defaults: they live in your own configuration folder, which the installer never touches. A save is written in full before it replaces the old file; a damaged file is kept aside</li>
+            <li>Reloading while the journal folder is missing or empty leaves your data alone and says the folder has no journals</li>
+            <li>The first read of a journal keeps every line, including those the game writes during the read; an unreadable line costs only itself</li>
+            <li>A finished construction site stays finished: progress only moves forwards and never shows above 100%. A delivery of several commodities at once records every one of them</li>
+            <li>Visiting somebody else's fleet carrier no longer makes EDCA treat it as yours</li>
+            <li>A web page you happened to visit can no longer make your browser read EDCA or tell it to wipe its data. EDCA answers only requests addressed to this PC and accepts changes only from its own page; your tablet still reaches it as before</li>
+            <li>The update prompt accepts a download link only when it points at this project's own releases</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.6.0</div>
+          <h3>Live updates restored in the installed builds</h3>
+          <ul>
+            <li>The installed Windows build and the Flatpak could stop following your journal while you played, without saying so. The folder watcher now starts on the Python they run; the backup check of the newest journal runs in every shipped build</li>
+            <li>A new test starts the real watcher, so one that cannot start now fails the test suite</li>
+            <li>This site gained a Features page and a Download page showing the latest version and the size of each download, with a real Linux download (the Flatpak) beside the Windows installer</li>
+            <li>The setup program names this site at its current address; a new document records the decisions EDCA rests on with what each one gains and costs</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.5.0</div>
+          <h3>No longer a packed executable</h3>
+          <ul>
+            <li>EDCA was packed into a single executable that unpacked itself, which Malwarebytes quarantined on sight. The installer now puts down its own Python with the application beside it as readable source; shipped that way it scans clean across all 6,399 of its files</li>
+            <li>You install and start it exactly as before and your data stays where it was. Nothing is written to a cache folder any more</li>
+            <li>A donation link is now in the README and on this site. EDCA is free and stays free; nothing is held back behind a donation</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.4.0</div>
+          <h3>EDCA on Linux as a Flatpak</h3>
+          <ul>
+            <li>EDCA runs on Linux as a Flatpak: the same application, tray icon and browser interface as the Windows build, launched from your applications menu. The build never touches the network</li>
+            <li>Your database, settings and log live outside the installed application, so upgrading or removing it leaves them alone; only an explicit purge deletes them</li>
+            <li>Where EDCA writes its files is now decided in one place: unchanged on Windows, the XDG convention elsewhere</li>
+            <li>A desktop with no system tray now gets a small window offering Open Web UI, Exit and Help instead of an invisible app with no way to quit</li>
+            <li>EDCA appears as itself in the Linux dock on Wayland and X11 rather than as an anonymous second entry; only one EDCA runs at a time inside a Flatpak</li>
+            <li>The browser HUD no longer talks about updates, since a tablet was being offered a Windows installer it could not run. Checking happens in one place: the tray</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.3.0</div>
+          <h3>Check for Updates now checks</h3>
+          <ul>
+            <li>Help &gt; Check for Updates in the tray used to open the releases page and nothing else. It now asks for the latest release and tells you the answer either way: an offer, "You are running the latest version" or "could not reach GitHub"</li>
+            <li>The offer is Download, Skip This Version or Later. The tray also checks once on its own shortly after it starts, staying silent unless there is something new</li>
+            <li>There is one automatic check, the tray's; the web UI keeps a manual button on its About tab</li>
+            <li>EDCA now makes one outbound request itself: an anonymous question to GitHub's public releases API carrying no identifier, journal data or telemetry. The README, the architecture documents and this site now say so</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.2.1</div>
+          <h3>The setup program no longer takes itself down</h3>
+          <ul>
+            <li>Closing a running EDCA before an upgrade could make the setup program vanish with nothing installed and no error. It now ends only the process it means to</li>
+            <li>With "Launch when finished" ticked, a launch that fails keeps the window open, says the install itself succeeded and names the path to start EDCA from yourself</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.2.0</div>
+          <h3>An update prompt in the browser HUD</h3>
+          <ul>
+            <li>Once a day while the HUD is open, your browser asks GitHub's public releases API whether a newer version exists and shows a prompt when it does</li>
+            <li>The prompt offers Download, Skip this version and Later; a skip is remembered in that browser</li>
+            <li>The About tab's Check for Updates is a real check that reports every outcome</li>
+            <li>On tablets and phones the commander block no longer wraps awkwardly under the title</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.1.1</div>
+          <h3>A header that fits tablets and phones</h3>
+          <ul>
+            <li>Below desktop widths the header is a tidy left-aligned column, with the commander beside the title only where there is room; the title and badge scale with the screen</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.1.0</div>
+          <h3>Your commander, read from the journal</h3>
+          <ul>
+            <li>The header shows your commander's name, credit balance and where you are, all read from the journals with nothing to type into Settings</li>
+            <li>The web UI shows an Update available button when a newer release exists</li>
+            <li>The unused Inara settings are gone; the journal folder is now the one setting you can edit</li>
+            <li>The Keep screen awake checkbox now lines up with its label</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v3.0.0</div>
+          <h3>Your carrier as a thing in its own right</h3>
+          <ul>
+            <li>The Fleet Carriers tab no longer claims you are aboard after you left; your carrier's state shows whether you are on it or not</li>
+            <li>A new Status tab shows tritium and jump range, the balance with its reserve, tax rates and who crews each service</li>
+            <li>Every movement in the carrier balance is listed with no cause guessed at, since the journal does not record one</li>
+            <li>A booked jump names its destination and counts down to departure</li>
+            <li>The hold is a real per-commodity breakdown from the carrier's own market export, saying how old the reading is and where it cannot account for cargo</li>
+            <li>The first run explains itself with a real progress bar and takes seconds rather than minutes. EDCA finds your journals itself and serves on a port the machine will actually allow</li>
+            <li>Exit and About from the tray come to the front instead of hiding behind the game. The setup program no longer crashes on finishing, launches after a repair too and wears the game's amber-on-black look</li>
+            <li>This site became six short guided pages, each ending in one next step</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.9.0</div>
+          <h3>A splash screen and a fast start</h3>
+          <ul>
+            <li>A splash screen appears at once with a live status line, instead of a browser opening on a blank page while the backend caught up</li>
+            <li>Startup no longer sits for minutes rebuilding your journal history: EDCA becomes ready first and catches up in the background. On a first run your sites fill in over the first minute or so</li>
+            <li>The tray gains a Help menu with About and Check for Updates</li>
+            <li>The application and its installer carry proper Windows file details, so file properties and security prompts name them correctly</li>
+            <li>Behind the scenes: a simpler build, one source of truth for the version, full backend test coverage and refreshed documentation</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.8.0</div>
+          <h3>Construction progress that moves</h3>
+          <ul>
+            <li>Progress for each construction site was stuck and showed invalid data; it now updates live</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.7.0</div>
+          <h3>A Completed tab</h3>
+          <ul>
+            <li>A fully built construction site moves to a Completed tab, so it no longer clutters the view while you build</li>
+            <li>The carrier tab shows accurate data</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.5.0</div>
+          <h3>Live updates rebuilt</h3>
+          <ul>
+            <li>The interface follows changes in the game's journal files</li>
+            <li>The WebSocket updates, which never worked, are replaced by a simpler approach that refreshes the page when the backend changes</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.3.1</div>
+          <h3>UK spelling throughout</h3>
+          <ul>
+            <li>Every spelling now uses the UK "s", as the game does; the project is renamed EDColonisationAsst to match</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.2.1</div>
+          <h3>A keep-awake heartbeat</h3>
+          <ul>
+            <li>A heartbeat keeps the screen awake, applied to tablets only</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.2.0</div>
+          <h3>Keep the screen awake</h3>
+          <ul>
+            <li>Settings &gt; Display/Power can keep the screen awake, recommended for tablets</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v2.1.0</div>
+          <h3>Better carrier data; start in the tray</h3>
+          <ul>
+            <li>Fleet carrier data is reported more fully</li>
+            <li>Installing or repairing offers to start EDCA in the system tray</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v1.6.0</div>
+          <h3>Tests repaired</h3>
+          <ul>
+            <li>The test suite was fixed throughout</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v1.5.0</div>
+          <h3>Linux support</h3>
+          <ul>
+            <li>EDCA runs on Linux from easy shell scripts; the Windows standalone installer is still supported</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="ver-tag">v1.4.0</div>
+          <h3>The first release</h3>
+          <ul>
+            <li>EDCA's first release, with a standalone Windows installer</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="cta">
+        <a class="btn ghost" href="https://github.com/oernster/EDColonisationAsst/releases">View all releases on GitHub</a>
+      </div>
+    </section>
+
+    <footer>
+      <p class="mono">EDCA &middot; Elite Dangerous Colonisation Assistant</p>
+      <p>
+        Built by Oliver Ernster &middot; released under the GNU Lesser General Public Licence v3.0 (LGPL-3.0)
+        &middot; <a href="https://github.com/oernster/EDColonisationAsst">github.com/oernster/EDColonisationAsst</a>
+        &middot; <a href="https://ernster.dev">More of my work</a>
+      </p>
+      <p>Elite Dangerous is a trademark of Frontier Developments plc. EDCA is an unofficial, fan-made tool and is not affiliated with Frontier Developments.</p>
+    </footer>
+
+  </div>
+</body>
+</html>

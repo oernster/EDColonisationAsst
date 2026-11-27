@@ -361,3 +361,7 @@ footer .mono { font-family: var(--mono); }
 }
 .changelog .card li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .changelog .card li:last-child { margin-bottom: 0; }
+
+/* site-chrome-guard: a link in the top bar or footer never breaks inside itself; rows wrap
+   whole links instead and no bar is held to a fixed height. */
+footer a { white-space: nowrap; }

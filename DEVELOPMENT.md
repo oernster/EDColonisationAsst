@@ -175,8 +175,8 @@ more, since its executable is a copy of `pythonw.exe`.
   pip install -r backend\requirements-dev.txt
   ```
 
-  That one environment serves everything, including the backend suite run
-  from `backend/`; see [PROJECT_SETUP.md](PROJECT_SETUP.md).
+  That one environment serves everything; see
+  [PROJECT_SETUP.md](PROJECT_SETUP.md).
 
 ### Windows compiler requirements for Nuitka
 
@@ -406,11 +406,10 @@ python -m pytest -q
 ```
 
 That runs the backend suite and the setup program's suite together under
-one gate. Running `pytest` from `backend/` still works and
-enforces the same gate on the backend alone. Either way the run fails below
-100% on the gated surface; the exit code is what to read: a
-coverage-gated run prints the coverage table last, so there is no "N
-passed" line at the bottom.
+one gate and fails below 100% on the gated surface. Run it from the root: a
+whole-suite run from `backend/` does not currently get past collection, for
+the reason TESTING.md gives. The exit code is what to read; the closing
+`N passed` line counts tests and says nothing about the gate.
 
 ### Code quality
 

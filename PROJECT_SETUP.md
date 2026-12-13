@@ -99,8 +99,7 @@ EDColonisationAsst/
 ### 1. Python
 
 One environment at the repository root serves everything: the whole gated
-suite, the backend suite run from `backend/`, the linters and the build
-scripts.
+suite, the linters and the build scripts.
 
 ```bash
 python -m venv venv            # or: uv venv venv
@@ -135,9 +134,8 @@ python -m pytest -q
 npm test
 ```
 
-Trust the exit code rather than the console text: a coverage-gated run
-prints the coverage table last, so there is no "N passed" line to read at
-the bottom.
+Trust the exit code rather than the console text: the closing `N passed`
+line counts tests and says nothing about the coverage gate.
 
 ### 4. Run in development
 
@@ -170,10 +168,9 @@ same command and the same gate as running `python -m pytest -q` yourself.
 # Whole suite (from the root)
 python -m pytest -q                  # backend + setup program, gated
 python -m pytest tests/installer -q --no-cov   # setup program only, ungated
+python -m pytest -k "test_parse" -q --no-cov   # tests matching a pattern
 
-# Backend (from backend/)
-pytest                               # the gated backend suite
-pytest -k "test_parse" -q --no-cov   # tests matching a pattern
+# Backend (from backend/; the whole suite runs only from the root, see TESTING.md)
 black src/ tests/ && isort src/ tests/
 mypy src/ && pylint src/
 

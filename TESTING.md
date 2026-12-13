@@ -23,15 +23,15 @@ suite together under one gate. The root configuration
 so the installer suite can import `installer.*`; it also points coverage at both
 `backend/src` and `installer`.
 
-Running from `backend/` still works and enforces the same gate on the backend
-alone:
+A whole-suite run from `backend/` (`cd backend` then `pytest`) does not
+currently get past collection. Seven backend test modules (the five carrier
+suites, `test_market_event_parser.py` and `test_startup_progress.py`) import
+the application as `backend.src...`, a name that resolves only from the
+repository root, so collection stops with `No module named 'backend'` and the
+run exits 2 before any test executes. From `backend/`, run a selection that
+leaves those modules out, with `--no-cov` as below.
 
-```bash
-cd backend
-pytest
-```
-
-Do not add `--cov` to either command. Both configurations already pass a
+Do not add `--cov` to the command. Both configurations already pass a
 scoped `--cov`; a second bare `--cov` on the command line widens the
 measurement to everything imported, including the test modules themselves.
 The gate then fails at around 99% with every source file at 100%, which reads
@@ -44,7 +44,7 @@ same suite run from `backend/`, with no gate at all. The weaker of the two was
 the one the likelier invocation picked up. If you change one file, change the
 other.
 
-Either invocation runs the full unit suite with branch coverage and enforces
+The root invocation runs the full unit suite with branch coverage and enforces
 the coverage gate: the run **fails if coverage of the gated surface is below
 100%**. The gate is configured in [backend/pytest.ini](backend/pytest.ini) and
 [pytest.ini](pytest.ini) (`--cov-fail-under=100`), with the coverage scope
@@ -57,13 +57,14 @@ cannot meet a 100% gate:
 
 ```bash
 pytest tests/unit/test_models.py -q --no-cov   # a single file (from backend/)
-pytest -k "test_parse" -q --no-cov             # tests matching a pattern
+python -m pytest -k "test_parse" -q --no-cov   # tests matching a pattern (from the root)
 python -m pytest tests/installer -q --no-cov   # the installer suite alone (from the root)
 ```
 
-Trust the exit code, not the console text: coverage-gated runs print the
-coverage table last, so `0` means all tests passed AND the gate was met;
-anything non-zero means a failure that needs reading.
+Trust the exit code, not the console text: `0` means all tests passed AND the
+gate was met; anything non-zero means a failure that needs reading. The run
+does end on an `N passed` summary line; a pass count says nothing about the
+gate, which is reported a few lines above it among the coverage output.
 
 ### What the gate covers
 

@@ -569,6 +569,19 @@ read live from the releases API rather than written into the pages.
 - **Costs:** the pages are rewritten by a script the runtime build runs; a
   change made without a build carries the old hash.
 
+### The website counts its page loads
+
+Each page of the project website reports a page load to GoatCounter, named
+by the site's host and the page's path. The application sends nothing of the
+kind; its update check remains the only request it makes.
+
+- **Rather than:** no count at all, which left no way to tell which pages are
+  read.
+- **Gains:** which pages are reached and read, without touching the
+  application's promise of no telemetry.
+- **Costs:** a visitor's browser contacts a third-party counting service on
+  every page; a visitor who blocks it is not counted.
+
 ## Engineering
 
 ### Layers held by a structural test

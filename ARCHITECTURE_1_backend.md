@@ -86,6 +86,7 @@ backend/
 │   │   ├── carrier_event_parser.py    # The five fleet carrier events
 │   │   ├── commander_event_parser.py  # Location, FSDJump, Docked, Undocked, Commander
 │   │   ├── market_event_parser.py     # MarketBuy and MarketSell, one parser
+│   │   ├── journal_fields.py          # Field rules several parsers share
 │   │   ├── startup_ingestion.py       # First-run backfill and repeat-run tail sync
 │   │   ├── startup_progress.py        # How far that backfill has got, for the splash
 │   │   ├── change_bus.py              # In-process change sequence behind the long-poll
@@ -411,7 +412,9 @@ The fifteen events, by module:
 
   - Old `Commodities` arrays with `Total`/`Delivered`.
   - New `ResourcesRequired` arrays with `RequiredAmount`/`ProvidedAmount`.
-  - Missing station and system fields, which fall back to placeholders rather than raising.
+  - Missing station and system fields, which are left empty rather than raising. Current journals omit both, so naming the site is the projector's job (section 6.2); a placeholder written here would read to it as a real name and file every site under one "Unknown System".
+
+A station name that is a localisation key (`$EXT_PANEL_ColonisationShip; ...`) is read as its `StationName_Localised` by [`journal_fields.py`](backend/src/services/journal_fields.py:1), which the depot, `Location`, `Docked` and `Undocked` parsers share. Any other name is kept exactly as written, because a fleet carrier's `StationName` is the callsign the carrier matching compares against.
 
 `parse_contribution` supports both:
 
@@ -446,7 +449,7 @@ Ingestion is three collaborators, split so that the watchdog boundary, the readi
 [`ColonisationProjector`](backend/src/services/colonisation_projection.py:40) owns the repository writes:
 
 - `project_docked` creates a placeholder `ConstructionSite` or upgrades an existing one's metadata, which is what reflects a renamed site.
-- `project_depot` converts raw commodity payloads into `Commodity` models and merges the snapshot with any existing site, ensuring progress values never regress: commodity amounts and overall progress take the larger value; completion and failure stay reported once reported, because journal files are taken in modification order and a stale snapshot can be projected last. A commodity with no internal name is keyed by its localised name; one with neither is skipped rather than collapsing into a single row. It returns the resolved system name, since depot events frequently omit `StarSystem`.
+- `project_depot` converts raw commodity payloads into `Commodity` models and merges the snapshot with any existing site, ensuring progress values never regress: commodity amounts and overall progress take the larger value; completion and failure stay reported once reported, because journal files are taken in modification order and a stale snapshot can be projected last. A commodity with no internal name is keyed by its localised name; one with neither is skipped rather than collapsing into a single row. Each name is taken from the first source that knows it: the stored site, then the event, then the system tracker, then a placeholder. A stored placeholder does not count as known, so a site saved as "Unknown System" takes its real system from its next snapshot. It returns the resolved system name, since depot events frequently omit `StarSystem`.
 - `project_contribution` calls `repository.update_commodity`.
 
 ### 6.3 First‑run vs incremental ingestion
@@ -667,8 +670,8 @@ The first‑run preload logic and DB versioning are exercised indirectly via:
 The suite runs with branch coverage and a hard 100% gate on the testable
 backend surface. `python -m pytest -q` from the repository root is the
 invocation to use: it runs this suite together with the setup program's under
-one gate. `pytest` from `backend/` enforces the same gate on the
-backend alone. See [`TESTING.md`](TESTING.md) for the gate scope, the omit
+one gate. A whole-suite run from `backend/` does not currently get past
+collection (see [`TESTING.md`](TESTING.md)). See it also for the gate scope, the omit
 rationale for the Qt runtime shell and the no-mock-libraries testing
 conventions.
 

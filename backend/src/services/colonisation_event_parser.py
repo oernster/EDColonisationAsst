@@ -29,12 +29,9 @@ from ..models.journal_events import (
     ContributionItem,
 )
 from ..utils.logger import get_logger
+from .journal_fields import station_name as _station_name
 
 logger = get_logger(__name__)
-
-_UNKNOWN_STATION = "Unknown Station"
-_UNKNOWN_STATION_TYPE = "Unknown"
-_UNKNOWN_SYSTEM = "Unknown System"
 
 
 def parse_construction_depot(
@@ -46,6 +43,12 @@ def parse_construction_depot(
     Handles both legacy and current journal formats, including:
       - `Commodities` (old) vs `ResourcesRequired` (new) payloads
       - Optional StarSystem / SystemAddress keys
+
+    A name the event does not carry is left empty, never filled with a
+    placeholder. Current journals omit the station and system entirely, so
+    the projector has to take them from where the commander is; a
+    placeholder here reads to it as a real name and stops that happening
+    (GitHub issue 3). The placeholders belong to the projector alone.
     """
     logger.info(
         "Raw ColonisationConstructionDepotEvent data: %s",
@@ -53,17 +56,9 @@ def parse_construction_depot(
     )
 
     # Station name can be in StationName or Name (e.g. carriers)
-    station_name = data.get("StationName", "") or data.get("Name", "")
-    if not station_name:
-        station_name = _UNKNOWN_STATION
-
-    # System information is sometimes missing from the colonisation event.
-    # Be defensive and fall back to placeholders instead of raising KeyError.
+    station_name = _station_name(data) or data.get("Name") or ""
     system_name = (
-        data.get("StarSystem")
-        or data.get("SystemName")
-        or data.get("System")
-        or _UNKNOWN_SYSTEM
+        data.get("StarSystem") or data.get("SystemName") or data.get("System") or ""
     )
 
     return ColonisationConstructionDepotEvent(
@@ -71,7 +66,7 @@ def parse_construction_depot(
         event=data["event"],
         market_id=data["MarketID"],
         station_name=station_name,
-        station_type=data.get("StationType", _UNKNOWN_STATION_TYPE),
+        station_type=data.get("StationType") or "",
         system_name=system_name,
         system_address=data.get("SystemAddress", 0),
         construction_progress=data.get("ConstructionProgress", 0.0),

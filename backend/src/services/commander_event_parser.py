@@ -25,6 +25,7 @@ from ..models.journal_events import (
     LocationEvent,
     UndockedEvent,
 )
+from .journal_fields import station_name
 
 
 def parse_location(data: dict[str, Any], timestamp: datetime) -> LocationEvent:
@@ -35,7 +36,7 @@ def parse_location(data: dict[str, Any], timestamp: datetime) -> LocationEvent:
         star_system=data["StarSystem"],
         system_address=data["SystemAddress"],
         star_pos=data.get("StarPos", []),
-        station_name=data.get("StationName"),
+        station_name=station_name(data),
         station_type=data.get("StationType"),
         market_id=data.get("MarketID"),
         docked=data.get("Docked", False),
@@ -63,7 +64,7 @@ def parse_docked(data: dict[str, Any], timestamp: datetime) -> DockedEvent:
     return DockedEvent(
         timestamp=timestamp,
         event=data["event"],
-        station_name=data["StationName"],
+        station_name=station_name(data),
         station_type=data["StationType"],
         star_system=data["StarSystem"],
         system_address=data["SystemAddress"],
@@ -80,12 +81,12 @@ def parse_undocked(data: dict[str, Any], timestamp: datetime) -> UndockedEvent:
     """Parse Undocked event.
 
     Every field is optional. The event's value here is that it happened at
-    all, and older journals are inconsistent about what they attach to it.
+    all; older journals are inconsistent about what they attach to it.
     """
     return UndockedEvent(
         timestamp=timestamp,
         event=data["event"],
-        station_name=data.get("StationName"),
+        station_name=station_name(data),
         station_type=data.get("StationType"),
         market_id=data.get("MarketID"),
         raw_data=data,

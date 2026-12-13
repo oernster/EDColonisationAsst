@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import List, Optional
 
 from src.models.journal_events import JournalEvent
 from src.services.journal_parser import IJournalParser, JournalParser
@@ -22,10 +21,10 @@ class PassthroughParser(IJournalParser):
     which is the only way to cover them without instantiating the ABC.
     """
 
-    def parse_file(self, file_path: Path) -> List[JournalEvent]:
+    def parse_file(self, file_path: Path) -> list[JournalEvent]:
         return super().parse_file(file_path)  # type: ignore[safe-super]
 
-    def parse_line(self, line: str) -> Optional[JournalEvent]:
+    def parse_line(self, line: str) -> JournalEvent | None:
         return super().parse_line(line)  # type: ignore[safe-super]
 
 
@@ -75,7 +74,11 @@ def test_parse_line_relevant_event_without_handler_returns_none() -> None:
 
 
 def test_depot_without_station_name_or_commodities() -> None:
-    """Depot events missing station and commodity keys get placeholders."""
+    """Depot events missing station and system keys leave them empty.
+
+    The parser writes no placeholder: the projector resolves a missing name
+    from the tracker, which a placeholder would mask (GitHub issue 3).
+    """
     parser = JournalParser()
     line = json.dumps(
         {
@@ -89,8 +92,9 @@ def test_depot_without_station_name_or_commodities() -> None:
     event = parser.parse_line(line)
 
     assert event is not None
-    assert event.station_name == "Unknown Station"
-    assert event.system_name == "Unknown System"
+    assert event.station_name == ""
+    assert event.station_type == ""
+    assert event.system_name == ""
     assert event.commodities == []
 
 

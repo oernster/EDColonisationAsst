@@ -265,28 +265,37 @@ def _resolve_metadata(
 ) -> tuple[str, str, str, int]:
     """Station name, station type, system name and address for a snapshot.
 
-    Existing site metadata is preferred where present. Depot events can be
-    incomplete, so a good stored value is never overwritten with a
-    placeholder; renames arrive through Docked events instead. The tracker is
-    the next fallback and a placeholder the last.
+    Each value is taken from the first source that knows it: the stored site,
+    then the event, then the tracker, then a placeholder. A stored value is
+    never overwritten from the event; renames arrive through Docked events.
+    A stored placeholder is not a known value, so a site saved as
+    "Unknown System" is put right by its next snapshot (GitHub issue 3).
     """
+    stored = existing_site
     station_name = (
-        (existing_site.station_name if existing_site else event.station_name)
+        _known(stored.station_name if stored else None, _UNKNOWN_STATION)
+        or _known(event.station_name, _UNKNOWN_STATION)
         or current_station
         or _UNKNOWN_STATION
     )
     station_type = (
-        existing_site.station_type if existing_site else event.station_type
-    ) or _UNKNOWN_STATION_TYPE
+        _known(stored.station_type if stored else None, _UNKNOWN_STATION_TYPE)
+        or _known(event.station_type, _UNKNOWN_STATION_TYPE)
+        or _UNKNOWN_STATION_TYPE
+    )
     system_name = (
-        (existing_site.system_name if existing_site else event.system_name)
+        _known(stored.system_name if stored else None, _UNKNOWN_SYSTEM)
+        or _known(event.system_name, _UNKNOWN_SYSTEM)
         or current_system
         or _UNKNOWN_SYSTEM
     )
-    system_address = (
-        existing_site.system_address if existing_site else event.system_address
-    ) or 0
+    system_address = (stored.system_address if stored else 0) or event.system_address
     return station_name, station_type, system_name, system_address
+
+
+def _known(value: str | None, placeholder: str) -> str | None:
+    """`value` unless it is missing or is the placeholder that stands for it."""
+    return value if value and value != placeholder else None
 
 
 def _merge_commodities(

@@ -265,7 +265,6 @@ footer .mono { font-family: var(--mono); }
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
-.topbar .spacer { margin-left: auto; }
 
 /* The lead-in at the top of an inner page, in place of the full hero. */
 .page-head { padding: 56px 0 8px; }

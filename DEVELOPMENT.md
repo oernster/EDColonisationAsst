@@ -55,6 +55,12 @@ still compiled with Nuitka; only the application stopped being.
 [buildexe.py](buildexe.py) stages a complete deployment tree under
 `build/runtime/` and writes it out as one archive. It:
 
+- Builds the front end first, with `npm run build`, so the archive carries the
+  page as the sources stand. A front end that fails to build stops the run
+  before anything slow. Without npm on PATH an existing `frontend/dist` is
+  staged with a warning that it may be older than its sources. The front end
+  is built here because this is the script that copies it: built anywhere
+  later, it reaches only the next release.
 - Refreshes `BUILD_ID` (UTC timestamp plus short git SHA) so installed builds
   can be identified via `/api/health`.
 - Copies the base interpreter, skipping the parts an installed EDCA never uses
@@ -97,13 +103,10 @@ script rather than the executable alone.
 
 1. Requires `dist-runtime/edca-runtime.zip` (fails fast with a hint to run
    `python buildexe.py` first).
-2. Ensures the frontend production bundle exists, running `npm run build`
-   when npm is available (an existing `frontend/dist` is accepted when npm
-   is absent).
-3. Stages a small payload under `build/payload/`: the icons, `LICENSE` and
+2. Stages a small payload under `build/payload/`: the icons, `LICENSE` and
    `VERSION`. That is what the SETUP PROGRAM itself reads; the application
    is not in it.
-4. Compiles the PySide6 installer package with Nuitka (onefile) from the
+3. Compiles the PySide6 installer package with Nuitka (onefile) from the
    root entry point [installer_main.py](installer_main.py), with
    `--include-package=installer`, the payload embedded at
    `installer/payload` and the runtime archive embedded at
@@ -244,7 +247,8 @@ On a Windows test machine:
 
 Run it from the project root on a Linux machine. It installs `flatpak` and
 `flatpak-builder` through whichever of apt, dnf, pacman or zypper is present.
-Node is needed only if `frontend/dist` has to be built.
+Node builds `frontend/dist` from the current sources; without it an existing
+`frontend/dist` is packaged with a warning that it may be stale.
 
 ### What build_flatpak.sh does
 
@@ -262,9 +266,11 @@ In order, the script:
 1. Checks its tools, then creates or reuses a build virtualenv at
    `backend/.venv` (the same default `run-edca-built.sh` uses) and puts Pillow
    in it. Pillow is a build dependency only; the application never imports it.
-2. Builds `frontend/dist` if it is missing. This is a hard failure rather than a
-   warning when Node is absent, because a Flatpak built without it installs
-   cleanly, starts cleanly and then serves nothing.
+2. Builds `frontend/dist` from the current sources whenever npm is present,
+   because an existing one may predate them. With no npm it packages an
+   existing `frontend/dist` with a warning; with neither it stops, because a
+   Flatpak built without one installs cleanly, starts cleanly and then serves
+   nothing.
 3. Downloads the wheels named in
    [backend/requirements-flatpak.txt](backend/requirements-flatpak.txt) on the
    host, tagged for Python 3.13 and manylinux, then installs them inside the
@@ -493,7 +499,8 @@ npm run lint      # eslint
 ```
 
 The production bundle is served by FastAPI at `/app/` (Vite is configured
-with `base: '/app/'`). Rebuild the frontend before rebuilding the installer.
+with `base: '/app/'`). A release build needs no separate frontend step:
+`buildexe.py` and `build_flatpak.sh` both build it from the current sources.
 
 ---
 

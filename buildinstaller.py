@@ -7,8 +7,8 @@ Workflow (from the project root):
 2) Build the installer:  python buildinstaller.py
 
 This script:
-- Ensures the frontend production bundle exists (npm run build), since
-  buildexe.py stages it into the archive.
+- Builds nothing of the application. The front end is built by buildexe.py,
+  which is the script that puts it in the archive.
 - Stages a small payload under build/payload/: the icons, LICENSE and
   VERSION, which are what the setup program itself reads.
 - Embeds dist-runtime/edca-runtime.zip, which carries the application.
@@ -147,50 +147,6 @@ def retry_unlink(path: Path) -> None:
         raise last_exc
 
 
-def _ensure_frontend_dist_built() -> None:
-    """Ensure frontend/dist exists, running `npm run build` when npm exists.
-
-    Node.js/npm are developer-machine dependencies only; end users never
-    need them. Without npm on PATH an existing frontend/dist is accepted;
-    a missing one is a hard error.
-    """
-    frontend_dir = PROJECT_ROOT / "frontend"
-    if not frontend_dir.exists():
-        print("[buildinstaller] frontend/ not found; skipping frontend build.")
-        return
-
-    dist_dir = frontend_dir / "dist"
-    npm_exe = shutil.which("npm")
-    if not npm_exe:
-        if dist_dir.exists() and any(dist_dir.iterdir()):
-            print(
-                "[buildinstaller] WARNING: npm not found on PATH; using the "
-                f"existing frontend build at: {dist_dir}"
-            )
-            return
-        raise RuntimeError(
-            "npm was not found on PATH and frontend/dist is missing. "
-            "Install Node.js/npm; else build the frontend on a machine that "
-            "has npm first."
-        )
-
-    print("[buildinstaller] Running `npm run build` for the frontend...")
-    result = subprocess.run(
-        [npm_exe, "--prefix", str(frontend_dir), "run", "build"],
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(
-            "`npm run build` failed. Inspect the npm output, fix any "
-            "errors and re-run buildinstaller.py."
-        )
-    if not dist_dir.exists() or not any(dist_dir.iterdir()):
-        raise RuntimeError(
-            "`npm run build` completed but frontend/dist is missing or empty."
-        )
-    print(f"[buildinstaller] Frontend production build ready at: {dist_dir}")
-
-
 def _ignore_unwanted(dirpath: str, names: list[str]) -> set[str]:
     """copytree ignore callback excluding dev, VC and coverage artefacts."""
     return {
@@ -275,7 +231,6 @@ def build_installer() -> None:
 
     print(f"[buildinstaller] Building installer for {APP_DISPLAY_NAME} v{version}")
 
-    _ensure_frontend_dist_built()
     _ensure_version_file()
     _ensure_build_id_file()
     _ensure_payload_dir()

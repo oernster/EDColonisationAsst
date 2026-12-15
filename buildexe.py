@@ -11,9 +11,14 @@ across 6,399 files. An application that a security product deletes cannot be
 given to anybody; a workaround that asks every user to add an exclusion is not a
 product.
 
+The front end is built here, first, because this is the script that copies it
+into the archive. It used to be built by buildinstaller.py, which runs after
+the archive is sealed, so every release carried the front end of the build
+before it.
+
 Produces:
 
-- build/runtime/                the staged deployment tree
+- build/runtime/               the staged deployment tree
 - dist-runtime/edca-runtime.zip the same tree as one archive, which is what the
                                 setup program embeds and extracts
 
@@ -161,6 +166,42 @@ def write_build_id() -> str:
     return build_id
 
 
+def _build_frontend() -> None:
+    """Build frontend/dist from the current sources with `npm run build`.
+
+    Node.js/npm are developer-machine dependencies only; end users never need
+    them. Without npm on PATH an existing frontend/dist is accepted with a
+    warning, since it may predate the sources; a missing one is a hard error.
+    """
+    frontend_dir = PROJECT_ROOT / "frontend"
+    dist_dir = frontend_dir / "dist"
+    npm_exe = shutil.which("npm")
+    if not npm_exe:
+        if dist_dir.is_dir() and any(dist_dir.iterdir()):
+            print(
+                "[buildexe] WARNING: npm not found on PATH; staging the existing "
+                f"front end at {dist_dir}, which may be older than its sources."
+            )
+            return
+        raise RuntimeError(
+            "npm was not found on PATH and frontend/dist is missing. Install "
+            "Node.js/npm, else build the front end on a machine that has it."
+        )
+
+    print("[buildexe] Building the front end (npm run build)")
+    result = subprocess.run(
+        [npm_exe, "--prefix", str(frontend_dir), "run", "build"],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"npm run build failed with exit code {result.returncode}; nothing "
+            "was staged."
+        )
+    if not dist_dir.is_dir() or not any(dist_dir.iterdir()):
+        raise RuntimeError("npm run build succeeded but frontend/dist is empty.")
+
+
 def _interpreter_source() -> Path:
     """Return the interpreter installation this build copies from."""
     base = Path(sys.base_prefix)
@@ -286,8 +327,7 @@ def _copy_application(target: Path) -> None:
         source = PROJECT_ROOT / source_name
         if not source.is_dir():
             raise RuntimeError(
-                f"{source} is missing. Build the front end before staging the "
-                "runtime."
+                f"{source} is missing; the runtime cannot be staged without it."
             )
         shutil.copytree(
             source,
@@ -329,6 +369,10 @@ def build_runtime() -> None:
     """Stage the deployment and archive it."""
     if os.name != "nt":
         raise RuntimeError("The Windows deployment is staged on Windows.")
+
+    # Before anything slow: a front end that does not build stops the run here
+    # rather than after the interpreter has been copied.
+    _build_frontend()
 
     version = read_version()
     build_id = write_build_id()

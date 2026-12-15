@@ -13,12 +13,11 @@
 # spawning processes as a source checkout does.
 #
 # Usage:
-#   ./build_flatpak.sh             - build, install locally, AND produce the bundle
+#   ./build_flatpak.sh             - build, install locally and produce the bundle
 #   ./build_flatpak.sh --no-bundle - build + install only (skip the bundle)
 #
 # Options via env:
 #   EDCA_VENV_DIR=backend/.venv        (venv used to run pip download and Pillow)
-#   EDCA_FORCE_FRONTEND_BUILD=1        (rebuild frontend/dist even if it exists)
 
 set -euo pipefail
 
@@ -184,15 +183,20 @@ fi
 # frontend/dist exists. A flatpak built without it would install cleanly, start
 # cleanly and then serve nothing, which is the worst of the three outcomes, so
 # it is a hard requirement here rather than a warning.
-section "Checking the frontend bundle"
-if [[ -d frontend/dist && "${EDCA_FORCE_FRONTEND_BUILD:-0}" != "1" ]]; then
-    echo "  frontend/dist: OK (reusing; set EDCA_FORCE_FRONTEND_BUILD=1 to rebuild)"
-else
-    if ! command -v npm &>/dev/null; then
+# It is rebuilt from the current sources whenever npm is present: an existing
+# frontend/dist may predate them, which is how a release once shipped a page
+# without the features its backend had.
+section "Building the frontend bundle"
+if ! command -v npm &>/dev/null; then
+    if [[ -d frontend/dist ]]; then
+        echo "  WARNING: npm not found on PATH; packaging the existing frontend/dist," >&2
+        echo "           which may be older than its sources." >&2
+    else
         echo "ERROR: frontend/dist is missing and npm was not found on PATH." >&2
         echo "       Install Node.js 20+ or copy a prebuilt frontend/dist into place." >&2
         exit 1
     fi
+else
     if [[ ! -f frontend/package-lock.json ]]; then
         echo "ERROR: frontend/package-lock.json not found (expected for a reproducible build)." >&2
         exit 1

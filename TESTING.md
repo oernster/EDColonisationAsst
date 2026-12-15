@@ -188,6 +188,13 @@ front-end components, so a scan that walked `*.py` only would have reported a
 clean repository while `FleetCarriersPanel.tsx` sat at 752 lines. TypeScript is
 measured but not parsed: the import rules are Python only.
 
+A second file,
+[tests/structural/test_commodity_key_home.py](tests/structural/test_commodity_key_home.py),
+holds the commodity key to its one home in `models/commodity_key.py`. Every
+normaliser strips the journal's `_name` suffix, so any other backend module
+spelling that suffix as a constant fails it; a planted second normaliser,
+written to a temporary tree, proves that it does.
+
 `buildexe.py` and `buildinstaller.py` are outside every scan. They are linear
 recipes read top to bottom, where splitting a sequence of flags and steps
 across modules costs more than it buys.
@@ -201,6 +208,15 @@ npm test                 # vitest suite
 npm run test:coverage    # with coverage
 npm run type-check       # tsc
 npm run lint             # eslint
+```
+
+On Node 26 the five `App.test.tsx` tests fail with `window.localStorage`
+undefined: Node's own experimental web storage takes the place of the one
+jsdom provides. Turning it off for the run makes them pass:
+
+```powershell
+$env:NODE_OPTIONS = '--no-experimental-webstorage'
+npm test
 ```
 
 ## Linters

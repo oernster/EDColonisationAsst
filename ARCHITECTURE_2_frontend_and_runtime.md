@@ -42,7 +42,11 @@ frontend/
     │   │   ├── SystemSummary.tsx      # Counts and overall progress
     │   │   ├── SystemShoppingList.tsx # The aggregated per-commodity list
     │   │   ├── SiteCard.tsx           # One construction site
-    │   │   └── siteAggregation.ts     # The arithmetic, lifted out of the components
+    │   │   ├── siteAggregation.ts     # The arithmetic, lifted out of the components
+    │   │   ├── LogisticsPanel.tsx     # Carrier against need, trips and rate
+    │   │   ├── LogisticsTable.tsx     # The comparison table and suggested orders
+    │   │   ├── ShoppingExport.tsx     # Copy and Save CSV
+    │   │   └── logistics.ts           # Their arithmetic and wording, as functions
     │   ├── FleetCarriers/
     │   │   ├── FleetCarriersPanel.tsx           # The tab and its three sub-tabs
     │   │   ├── CurrentCarrierHeader.tsx         # Identity, services, aboard or not
@@ -54,25 +58,35 @@ frontend/
     │   │   ├── CarrierIdentityList.tsx          # Own and squadron carriers
     │   │   ├── carrierServices.ts               # Service names for display
     │   │   └── carrierTransit.ts                # Countdown arithmetic
+    │   ├── Alerts/
+    │   │   └── AlertBanners.tsx  # The alert banners above the tabs
     │   ├── About/
     │   │   ├── AboutPanel.tsx    # Version, author and credits
     │   │   └── LicensePanel.tsx  # The licence text
     │   ├── KeepAwake/
     │   │   └── KeepAwakeChip.tsx # Keep-awake state, in the header
     │   └── Settings/
-    │       └── SettingsPage.tsx
+    │       ├── SettingsPage.tsx
+    │       └── AlertSettings.tsx # Alert kinds, sound and departure lead time
     ├── services/
     │   └── api.ts                # Axios client and typed API helpers
     ├── utils/
     │   ├── apiError.ts           # One place that turns a failure into a message
+    │   ├── alertPreferences.ts   # The alert choices, kept in localStorage
+    │   ├── alertSound.ts         # The optional alert tone
+    │   ├── colonisationAlerts.ts # Which alerts a change of state raises
     │   ├── commanderStatus.ts    # Journal status into header copy (credits, location)
     │   └── device.ts             # Handheld detection
     ├── stores/
     │   ├── colonisationStore.ts  # Zustand store for colonisation data
-    │   └── carrierStore.ts       # Zustand store for Fleet carrier data
+    │   ├── carrierStore.ts       # Zustand store for Fleet carrier data
+    │   └── logisticsStore.ts     # Zustand store for the system's logistics
     ├── hooks/
     │   ├── useLiveUpdates.ts         # AJAX long-poll loop and its backoff
     │   ├── useBackendMeta.ts         # Version, health and the commander status
+    │   ├── useSystemLogistics.ts     # Fetches the selected system's logistics
+    │   ├── useColonisationAlerts.ts  # Raises alerts as state changes
+    │   ├── useNow.ts                 # A clock that ticks while it is wanted
     │   ├── useThemeMode.ts           # Theme choice, persisted
     │   ├── useKeepAwakePreference.ts # Whether the user wants keep-awake
     │   ├── useKeepAwake.ts           # Which keep-awake strategy is in force
@@ -82,6 +96,7 @@ frontend/
     ├── types/
     │   ├── colonisation.ts       # Shared frontend types for colonisation data
     │   ├── fleetCarriers.ts      # Types for Fleet carrier data
+    │   ├── logistics.ts          # Types for the logistics endpoint
     │   └── settings.ts           # Types for settings
     ├── gameglass/
     │   ├── app.js
@@ -218,12 +233,14 @@ State is centralised in three Zustand stores:
 
 - **SettingsPage**: [`SettingsPage.tsx`](frontend/src/components/Settings/SettingsPage.tsx:1)
 
-  - Uses `/api/settings` to override the journal directory, the one
-    user-editable setting. The backend detects it, so this is an override for
+  - Uses `/api/settings` to override the journal directory, the one setting
+    the backend keeps. The backend detects it, so this is an override for
     an unusual installation rather than a setup step. Writes back to the
     backend, which persists to YAML.
-  - Also owns the browser-side keep-awake preference, which lives in
-    `localStorage` rather than in backend settings.
+  - Also owns the browser-side keep-awake preference. Through
+    [`AlertSettings.tsx`](frontend/src/components/Settings/AlertSettings.tsx:1)
+    it owns the alert choices too: each kind on or off, the sound and the
+    departure lead time. Both live in `localStorage` rather than in backend settings.
   - The commander's name is not on this page: it is detected from the journals
     and shown in the header. The dormant Inara configuration is not on it
     either: no shipped feature reads it, so it stays yaml/env-only.
@@ -234,7 +251,9 @@ State is centralised in three Zustand stores:
   - Initialise stores and start the AJAX long-poll live update loop.
   - App holds no state of its own beyond composition: it moved into the hooks
     (`useThemeMode`, `useKeepAwakePreference`, `useBackendMeta`,
-    `useLiveUpdates`) and its copy into the components it renders.
+    `useLiveUpdates`, `useSystemLogistics`) and its copy into the components
+    it renders. `AlertBanners` sits above the tabs, so an alert shows whichever
+    tab is open.
   - The header reports the commander from the journal status: name, session
     credit balance and where they are (`describeLocation` phrases the docked
     context: station, planetary base or carrier, plus the system).
@@ -596,6 +615,14 @@ It is one script rather than one per distribution. The package manager is detect
     [`keepAwakeStrategies.test.ts`](frontend/src/hooks/keepAwakeStrategies.test.ts:1):
     the hook arrived with these when it was split by wake-lock strategy, having
     had none before.
+  - [`logistics.test.ts`](frontend/src/components/SiteList/logistics.test.ts:1)
+    and [`LogisticsPanel.test.tsx`](frontend/src/components/SiteList/LogisticsPanel.test.tsx:1):
+    suggested orders, trips, the rate line and the export, then the panel
+    that shows them.
+  - [`colonisationAlerts.test.ts`](frontend/src/utils/colonisationAlerts.test.ts:1):
+    which change raises which alert; none for a state already true.
+  - [`commanderStatus.test.ts`](frontend/src/utils/commanderStatus.test.ts:1)
+    and [`AboutPanel.test.tsx`](frontend/src/components/About/AboutPanel.test.tsx:1).
 
 - Runtime tests:
 

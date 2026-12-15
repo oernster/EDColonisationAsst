@@ -21,6 +21,20 @@ Replaces manual tracking with automatic, journal-driven state.
 - Reports what the carrier runs on: fuel and jump range, balance and tax rates,
   the balance movements over time and who is crewing each service
 - Says when the carrier has a jump booked, where to and how long until it leaves
+- Sets the carrier's hold against what a system's construction sites still
+  need, commodity by commodity: how much is on board, how much is short and
+  any surplus. Where the hold has never been read (or no carrier is known) it
+  says so rather than showing zero
+- Suggests the carrier buy orders that would cover the shortfall, largest
+  first, beside any order already open. You place them in game; EDCA only reads
+- Counts the trips left in the ship you are flying, from its cargo capacity
+- Measures your delivery rate this session and projects the hours of play to
+  finish the system
+- Raises alerts above every tab when a commodity or a site is complete and
+  shortly before a booked carrier jump departs (five minutes by default). Each
+  kind can be turned off in Settings, with an optional tone that is off until
+  you turn it on; nothing already true when the page opens raises one
+- Copies the shopping list to the clipboard or saves it as a CSV file
 - Updates automatically as you play
 - Tells you when a newer release exists. EDCA checks automatically once per
   run, from the tray, which is the machine it is installed on; a prompt
@@ -185,8 +199,8 @@ distribution where PySide6 is awkward, plus the build itself, see
 ## Where EDCA reads your journals
 
 EDCA reads **Elite Dangerous journal files** directly from your local save
-folder. On a default Windows installation of the game (non-Horizons4), the
-journals are typically at:
+folder. On a default Windows installation of the game, the journals are
+typically at:
 
 ```text
 C:\Users\%USERNAME%\Saved Games\Frontier Developments\Elite Dangerous
@@ -413,6 +427,8 @@ If you have cloned the repository and want to build or run EDCA from source:
   and what only looks like debt
 - [`DECISIONS-TRADEOFFS.md`](DECISIONS-TRADEOFFS.md) sets out the decisions EDCA
   rests on, with what each one gains and what it costs
+- [`REQUIREMENTS.md`](REQUIREMENTS.md) - the specification the colonisation
+  logistics features were built from, requirement by requirement
 - [`PROJECT_SETUP.md`](PROJECT_SETUP.md) - first-time environment setup notes
 - [`GameGlass-Integration.md`](GameGlass-Integration.md) - how a GameGlass shard
   or other embedded web view talks to the backend API

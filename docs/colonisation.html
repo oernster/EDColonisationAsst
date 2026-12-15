@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colonisation tracking - EDCA</title>
-<meta name="description" content="Per-system shopping lists of the commodities your construction sites still need, with progress, average payment and where each is wanted.">
+<meta name="description" content="Per-system shopping lists of the commodities your construction sites still need, with progress and where each is wanted, set against your fleet carrier with the trips and hours of play left.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EDCA">
 <meta property="og:title" content="Colonisation tracking - EDCA">
-<meta property="og:description" content="Per-system shopping lists of the commodities your construction sites still need, with progress, average payment and where each is wanted.">
+<meta property="og:description" content="Per-system shopping lists of the commodities your construction sites still need, with progress and where each is wanted, set against your fleet carrier with the trips and hours of play left.">
 <meta property="og:url" content="https://ernster.dev/EDColonisationAsst/colonisation.html">
 <meta property="og:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Colonisation tracking - EDCA">
-<meta name="twitter:description" content="Per-system shopping lists of the commodities your construction sites still need, with progress, average payment and where each is wanted.">
+<meta name="twitter:description" content="Per-system shopping lists of the commodities your construction sites still need, with progress and where each is wanted, set against your fleet carrier with the trips and hours of play left.">
 <meta name="twitter:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
 <link rel="canonical" href="https://ernster.dev/EDColonisationAsst/colonisation.html">
 <meta name="author" content="Oliver Ernster">
@@ -73,6 +73,33 @@
           <div class="icon">&#128506;</div>
           <h3>Systems and stations</h3>
           <p>Every system you have worked in, with its stations, plus where you are right now, kept current from your journal as you build out a colony.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Your carrier against the list</h2>
+      <p class="section-sub">Below the shopping list, EDCA sets your fleet carrier's hold against what the system still needs, then works out how much flying that leaves. Anything your journal has not told it is said in words rather than shown as a zero.</p>
+      <div class="features">
+        <div class="card">
+          <div class="icon">&#9878;</div>
+          <h3>On board and short</h3>
+          <p>For each commodity: the need, what the carrier holds, what is short and any surplus. If the carrier's hold has never been read, EDCA tells you to dock and open its commodity market rather than guessing.</p>
+        </div>
+        <div class="card">
+          <div class="icon">&#128221;</div>
+          <h3>Suggested buy orders</h3>
+          <p>Every shortfall as a buy order to set, largest first, beside any order already open. EDCA only reads the game, so you place them in game.</p>
+        </div>
+        <div class="card">
+          <div class="icon">&#9201;</div>
+          <h3>Trips and time left</h3>
+          <p>The full loads left in the ship you are flying, from its cargo capacity, plus your delivery rate this session and the hours of play left at that pace.</p>
+        </div>
+        <div class="card">
+          <div class="icon">&#128276;</div>
+          <h3>Alerts</h3>
+          <p>A banner when a commodity or a site is complete and shortly before your carrier's booked jump departs. Each kind can be turned off, with an optional tone; the list can be copied or saved as CSV.</p>
         </div>
       </div>
     </section>

@@ -47,6 +47,7 @@ backend/
 │   │   ├── changes.py                 # /api/changes/longpoll endpoint (AJAX live updates)
 │   │   ├── settings.py                # /api/settings endpoints
 │   │   ├── carriers.py                # /api/carriers endpoints (Fleet carriers)
+│   │   ├── logistics.py               # /api/system/logistics (need against carrier stock)
 │   │   └── journal.py                 # /api/journal/status, etc.
 │   ├── models/
 │   │   ├── __init__.py
@@ -54,13 +55,15 @@ backend/
 │   │   ├── colonisation.py            # Core colonisation domain models
 │   │   ├── carriers.py                # Fleet carrier domain models
 │   │   ├── carrier_status.py          # Fuel, finance, crew and balance history
+│   │   ├── commodity_key.py           # The one commodity key everything joins on
+│   │   ├── logistics.py               # Need, carrier stock, capacity and delivery rate
 │   │   ├── journal_events.py          # Typed journal event models
 │   │   └── update_info.py             # Release, asset and update-status values
 │   ├── repositories/
 │   │   ├── __init__.py
 │   │   ├── colonisation_repository.py # SQLite-backed repository
 │   │   ├── colonisation_db.py        # DB location, schema version, connections
-│   │   └── colonisation_mapping.py   # Row to model, commodity key normalisation
+│   │   └── colonisation_mapping.py   # Stored row back into a ConstructionSite
 │   ├── runtime/
 │   │   ├── __init__.py
 │   │   ├── app_runtime.py             # Packaged runtime orchestration
@@ -84,7 +87,7 @@ backend/
 │   │   ├── journal_parser.py          # Relevance, file walk and line dispatch
 │   │   ├── colonisation_event_parser.py # The two events whose format changed
 │   │   ├── carrier_event_parser.py    # The five fleet carrier events
-│   │   ├── commander_event_parser.py  # Location, FSDJump, Docked, Undocked, Commander
+│   │   ├── commander_event_parser.py  # Location, FSDJump, Docked, Undocked, Commander, LoadGame, Loadout
 │   │   ├── market_event_parser.py     # MarketBuy and MarketSell, one parser
 │   │   ├── journal_fields.py          # Field rules several parsers share
 │   │   ├── startup_ingestion.py       # First-run backfill and repeat-run tail sync
@@ -99,12 +102,13 @@ backend/
 │   │   ├── carrier_hold.py            # Per-commodity hold from the export plus trades
 │   │   ├── carrier_identity.py        # Docked + CarrierStats + CarrierLocation -> identity
 │   │   ├── carrier_market.py          # Market.json merge and SpaceUsage arithmetic
-│   │   ├── carrier_naming.py          # Commodity name normalisation
+│   │   ├── carrier_naming.py          # Commodity display names for the carrier views
 │   │   ├── carrier_orders.py          # Cargo, buy and sell orders
 │   │   ├── carrier_status.py          # Fuel, jump range, finances and crew
 │   │   ├── carrier_balance.py         # Balance movements over the observed window
 │   │   ├── carrier_transit.py         # Booked jump, arrival and cancellation
 │   │   ├── market_export_service.py   # Reading the carrier's Market.json export
+│   │   ├── logistics.py               # A system's need against carrier stock, trips and rate
 │   │   ├── file_watcher.py            # Watchdog integration and event pipeline
 │   │   ├── file_watcher_polling.py    # Polling fallback, mixed into FileWatcher
 │   │   ├── data_aggregator.py         # Aggregates per-system data, Inara merge
@@ -305,6 +309,7 @@ Journal event models are in [`backend/src/models/journal_events.py`](backend/src
 - `UndockedEvent`
 - `CommanderEvent`
 - `LoadGameEvent` (the credit balance the session loaded with)
+- `LoadoutEvent` (the current ship and its cargo capacity)
 - `MarketTransactionEvent` (both `MarketBuy` and `MarketSell`, direction carried as a flag)
 - Fleet carrier events:
   - `CarrierLocationEvent`
@@ -369,7 +374,7 @@ Key methods:
 
 - `update_commodity(market_id: int, commodity_name: str, provided_amount: int) -> None`
   - Loads the site.
-  - Normalises `commodity_name` and each `commodity.name` via `normalise_commodity_key(...)`.
+  - Normalises `commodity_name` and each `commodity.name` via `commodity_key(...)` from [`models/commodity_key.py`](backend/src/models/commodity_key.py:1), the one key colonisation and carrier data are joined on.
   - Updates `commodity.provided_amount` using `max(old, new)`.
 
 - `clear_all() -> None`
@@ -399,13 +404,13 @@ Concurrency, which the split deliberately left where it was:
   - Filters to `RELEVANT_EVENTS`, then looks the event up in `_EVENT_PARSERS` and calls it. The table replaced an if/elif chain that restated every event name a second time.
   - `RELEVANT_EVENTS` stays a separate `ClassVar` because it is a subclass extension point; a subclass that widens it past what the table knows gets `None` rather than an exception.
 
-The fifteen events, by module:
+The sixteen events, by module:
 
 | Module | Events | Why they are together |
 |---|---|---|
 | [`colonisation_event_parser.py`](backend/src/services/colonisation_event_parser.py:1) | `ColonisationConstructionDepot`, `ColonisationContribution` | The only two whose journal format has changed in service, so the only two carrying real normalisation |
 | [`carrier_event_parser.py`](backend/src/services/carrier_event_parser.py:1) | `CarrierLocation`, `CarrierStats`, `CarrierTradeOrder`, `CarrierJumpRequest`, `CarrierJumpCancelled` | The fleet carrier feature area, reconciled downstream by `carrier_identity`, `carrier_orders`, `carrier_status` and `carrier_transit` |
-| [`commander_event_parser.py`](backend/src/services/commander_event_parser.py:1) | `Location`, `FSDJump`, `Docked`, `Undocked`, `Commander`, `LoadGame` | Where the commander is, who they are and what they are worth as the session opens; all six are plain field maps. `Undocked` matters as much as `Docked`: without it, a docking stays true forever |
+| [`commander_event_parser.py`](backend/src/services/commander_event_parser.py:1) | `Location`, `FSDJump`, `Docked`, `Undocked`, `Commander`, `LoadGame`, `Loadout` | Where the commander is, who they are, what they are worth as the session opens and what their ship can carry; all seven are plain field maps. `Undocked` matters as much as `Docked`: without it, a docking stays true forever |
 | [`market_event_parser.py`](backend/src/services/market_event_parser.py:1) | `MarketBuy`, `MarketSell` | One parser for both, because they are the same shape. Direction is carried as a flag so the hold derivation never has to know journal spellings |
 
 `parse_construction_depot` normalises:
@@ -435,7 +440,7 @@ Ingestion is three collaborators, split so that the watchdog boundary, the readi
 
 - `_process_file(file_path: Path) -> None`:
 
-  1. Asks [`JournalTailReader`](backend/src/services/journal_tail_reader.py:34) for the events appended since the last pass.
+  1. Asks [`JournalTailReader`](backend/src/services/journal_tail_reader.py:38) for the events appended since the last pass.
   2. Routes each one through `_route_event`, updating [`SystemTracker`](backend/src/services/system_tracker.py:1) for:
      - `LocationEvent`
      - `FSDJumpEvent`
@@ -444,7 +449,7 @@ Ingestion is three collaborators, split so that the watchdog boundary, the readi
   4. Tracks which systems were updated and invokes the optional `update_callback(system_name)`; in production this bumps the in-process change sequence used by AJAX long-polling.
   5. Records best-effort diagnostics through `_record_diagnostics`, the single guarded write behind `/api/watcher/status`. A failure there never interrupts ingestion.
 
-[`JournalTailReader`](backend/src/services/journal_tail_reader.py:34) keeps a byte offset and a partial-line buffer per file, so every pass, the first sight of a file included (from offset zero), reads only what lies past the offset and advances it by exactly the bytes it read. The first sight used to be a whole-file parse that skipped whatever the game appended during it, dropped a half-written last line and lost the whole file to one bad byte. A read that fails consumes nothing and is retried on the next pass. A partial final line (the game mid-write) is retained and retried rather than parsed as truncated JSON; a file that has shrunk has been rotated, so its state is discarded and the file re-read.
+[`JournalTailReader`](backend/src/services/journal_tail_reader.py:38) keeps a byte offset and a partial-line buffer per file, so every pass, the first sight of a file included (from offset zero), reads only what lies past the offset and advances it by exactly the bytes it read. The first sight used to be a whole-file parse that skipped whatever the game appended during it, dropped a half-written last line and lost the whole file to one bad byte. A read that fails consumes nothing and is retried on the next pass. A partial final line (the game mid-write) is retained and retried rather than parsed as truncated JSON; a file that has shrunk has been rotated, so its state is discarded and the file re-read.
 
 [`ColonisationProjector`](backend/src/services/colonisation_projection.py:40) owns the repository writes:
 
@@ -655,6 +660,12 @@ Backend tests under [`backend/tests/unit`](backend/tests/unit:1) cover:
   (booked, arrived, cancelled), [`test_carrier_hold.py`](backend/tests/unit/test_carrier_hold.py:1),
   [`test_carrier_status.py`](backend/tests/unit/test_carrier_status.py:1) and
   [`test_carrier_balance.py`](backend/tests/unit/test_carrier_balance.py:1)
+- Colonisation logistics: [`test_commodity_key.py`](backend/tests/unit/test_commodity_key.py:1)
+  (one key for every spelling), [`test_logistics.py`](backend/tests/unit/test_logistics.py:1)
+  (need against carrier stock, open orders, a carrier or hold that is unknown),
+  [`test_logistics_session.py`](backend/tests/unit/test_logistics_session.py:1)
+  (cargo capacity, trips, the session's contributions and the delivery rate) and
+  [`test_api_logistics.py`](backend/tests/unit/test_api_logistics.py:1)
 - Startup: [`test_startup_ingestion.py`](backend/tests/unit/test_startup_ingestion.py:1),
   [`test_startup_progress.py`](backend/tests/unit/test_startup_progress.py:1),
   [`test_lifespan_readiness.py`](backend/tests/unit/test_lifespan_readiness.py:1)

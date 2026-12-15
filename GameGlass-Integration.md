@@ -338,6 +338,60 @@ If you want a **global shopping list** across **all systems**, there is no dedic
 2. Aggregate the `commodities` arrays from all `in_progress_sites` on the client (in the shard) to compute global totals.
 
 
+#### 2.4.1. Need Against the Carrier, Trips and Rate
+
+**Method:** GET  
+**Path:** `/api/system/logistics`  
+**Query Parameters:**
+
+- `name` (required, string): system name
+
+**Purpose**
+
+The same shopping list set against the commander's fleet carrier, plus how many loads of the current ship it is and how fast the commander has delivered this session. Nothing is stored: it is computed on each request from the newest journal files. A system with no construction sites answers 404.
+
+**Response Example**
+
+```json
+{
+  "system_name": "LHS 1234",
+  "commodities": [
+    {
+      "commodity_name": "steel",
+      "commodity_name_localised": "Steel",
+      "system_need": 4000,
+      "carrier_stock": 2500,
+      "shortfall": 1500,
+      "surplus": 0,
+      "open_buy_order": 1000
+    }
+  ],
+  "total_system_need": 4000,
+  "carrier": {
+    "name": "MIDNIGHT ELOQUENCE",
+    "callsign": "X7J-BQG",
+    "hold_read_at": "2025-01-01T20:00:00Z",
+    "transit": null
+  },
+  "ship": { "ship": "cutter", "ship_name": "Example", "cargo_capacity": 784 },
+  "trips_left": 6,
+  "rate": {
+    "session_started_at": "2025-01-01T18:50:00Z",
+    "contributions": 3,
+    "tonnes": 2100,
+    "tonnes_per_hour": 2100.0,
+    "projected_hours": 1.9
+  }
+}
+```
+
+A value the journal did not carry is `null`, never zero, so a shard should say so rather than show 0:
+
+- `carrier` is `null` when no carrier of the commander's is known; `carrier_stock`, `shortfall` and `surplus` are then `null` on every commodity. They are also `null` while `hold_read_at` is `null`, meaning the carrier's hold has never been read from its own market.
+- `ship` is `null` until a `Loadout` has been read; `trips_left` is `null` when the capacity is unknown or zero.
+- `tonnes_per_hour` and `projected_hours` are `null` with fewer than two contributions this session. `projected_hours` is hours of play, not a clock time.
+
+
 ### 2.5. Supporting Endpoints
 
 These endpoints are useful for diagnostics and auxiliary UI but are not strictly required for a basic construction-site-and-shopping-list shard.
@@ -433,7 +487,7 @@ This can act as a fallback for inferring the current system directly from journa
 **Method:** GET  
 **Path:** `/api/settings`
 
-Returns the current application settings: the journal directory, which is the one user-editable setting.
+Returns the current application settings: the journal directory, which is the one setting the backend keeps. The web UI's keep-awake and alert choices are kept in its own browser and are not part of this endpoint.
 
 **Method:** POST  
 **Path:** `/api/settings`

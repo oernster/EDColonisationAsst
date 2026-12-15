@@ -335,6 +335,90 @@ is standing.
   hold is visible from anywhere.
 - **Costs:** none recorded.
 
+## Colonisation logistics
+
+### Worked out on each request, nothing stored
+
+Setting a system's need against the carrier, the trips left and the session's
+delivery rate are all computed when the page asks, from the newest journal
+files the carrier views already read.
+
+- **Rather than:** storing every delivery in the database, which would have
+  meant a new table, a schema change and a full re-import for data never older
+  than those files.
+- **Gains:** nothing new to keep in step; an upgrade costs no re-import.
+- **Costs:** a session spread over more journal files than that window counts
+  only the newest of them.
+
+### An unread hold is unknown, not empty
+
+Where no carrier is known (or the carrier's hold has never been read from its
+own market) its stock is shown as unknown and the page says what to do about
+it. Open buy orders still show.
+
+- **Rather than:** treating a missing reading as zero tonnes aboard.
+- **Gains:** a shortfall on screen is always a real one.
+- **Costs:** a commander who has not opened the carrier's market sees no
+  comparison until they do.
+
+### The rate is this session's
+
+The delivery rate counts only deliveries since the game was last loaded; the
+projection is hours of play rather than a date.
+
+- **Rather than:** a rate over all history or a fixed number of days, which
+  mixes in other ships, other routes and the hours spent away from the game.
+- **Gains:** the figure reflects how the commander is playing now.
+- **Costs:** nothing is projected until a session holds two deliveries; the
+  projection says nothing about when the commander will next play.
+
+### Trips count the whole need
+
+Trips left divides everything the system still needs by the current ship's
+capacity, not only what the carrier lacks.
+
+- **Rather than:** counting only the shortfall.
+- **Gains:** a trip is a delivery to a site whether the cargo comes from the
+  carrier or a station, so the count matches the flying left to do.
+- **Costs:** it assumes every load is full.
+
+### Suggestions, never orders
+
+The page suggests the buy orders that would cover the shortfall and says that
+orders are placed in game.
+
+- **Rather than:** anything that acts on the carrier. The game offers no way
+  to; EDCA only reads.
+- **Gains:** EDCA can never change the game's state.
+- **Costs:** the commander enters each order by hand.
+
+### Alerts for changes, not for what was already true
+
+Alerts are raised for a change seen while the page is open: a commodity or a
+site completed, a booked jump coming within the lead time. Each kind can be
+turned off and the tone is off until it is turned on; the choices are kept in
+the browser.
+
+- **Rather than:** alerting on every state that holds when the page loads,
+  which would greet a commander with a banner for each finished commodity;
+  push notifications to a device with the page closed.
+- **Gains:** an alert always means something just happened.
+- **Costs:** nothing is said for what happened while the page was closed;
+  choices made on one device do not follow to another.
+
+### Left out on purpose
+
+Two features were weighed and not built: a remembered record of where
+commodities were seen for sale; counting the cargo already in the ship.
+
+- **Rather than:** building them now. The prices exist only for the last
+  market opened, so the record could never be rebuilt from the journals and
+  would be the first data EDCA could not derive; the ship's cargo inventory
+  has not been measured.
+- **Gains:** everything EDCA holds can still be rebuilt from the journals.
+- **Costs:** the commander remembers where to buy; cargo in the hold is not
+  netted off the need.
+
 ## The interface
 
 ### Live updates by long-poll
@@ -640,11 +724,14 @@ exempt as linear recipes.
 
 The port and its fallback list are defined once, in a module that imports
 nothing; everything else derives from them. The version comes from one
-file.
+file. A commodity name becomes the key colonisation and carrier data join on
+in one function, held there by a structural test.
 
 - **Rather than:** copies where they are used. The port once had three
   separate hardcoded copies in Python alone; a constant placed elsewhere
-  created a circular import that stopped the package loading.
+  created a circular import that stopped the package loading. Three commodity
+  normalisers disagreed about underscores, so the two kinds of data could fail
+  to match on the same commodity.
 - **Gains:** a change is made once and cannot drift.
 - **Costs:** a module that must stay free of imports.
 

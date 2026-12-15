@@ -50,7 +50,7 @@ This document is the **front door** to the EDCA architecture. It gives you the b
 At a glance:
 
 - The **backend** watches and parses Elite: Dangerous journal files, persists colonisation state in SQLite, reconstructs Fleet carrier state in memory and exposes REST APIs plus an AJAX long-poll live update endpoint.
-- The **frontend** is a React/TypeScript app (MUI, Zustand, Vite) that consumes those APIs to show system progress, shopping lists, carrier state and settings.
+- The **frontend** is a React/TypeScript app (MUI, Zustand, Vite) that consumes those APIs to show system progress, shopping lists, the carrier's stock against what the sites need, trips left, the session's delivery rate, alerts, carrier state and settings.
 
 - A **runtime layer** (Qt launcher, tray, the installed deployment) wraps the backend and serves the built frontend to end users, enforcing a single-instance guarantee per OS user.
 
@@ -85,7 +85,13 @@ That document focuses on:
   - Whether the commander is aboard, resolved from the newest of
     `Docked`/`Undocked`/`FSDJump`/`Location` rather than from the last docking
     seen, which stays true forever.
-  - Normalisation of commodity identifiers and display names.
+  - Commodity display names for the carrier views.
+- One commodity key, in `models/commodity_key.py`, that colonisation and
+  carrier data are joined on.
+- Colonisation logistics, computed per request from the newest journal files
+  and nothing stored: each commodity's remaining need in a system against the
+  carrier's stock, the current ship's cargo capacity and the session's
+  contributions.
 - Data aggregation and the dormant Inara integration (no request is made).
 - Backend REST APIs and AJAX long-poll live updates.
 - Startup progress reported on the health endpoint, so the splash can say how
@@ -100,10 +106,12 @@ See [`ARCHITECTURE_2_frontend_and_runtime.md`](ARCHITECTURE_2_frontend_and_runti
 That document focuses on:
 
 - React/TypeScript frontend:
-  - Component structure (SystemSelector, the SiteList family, the FleetCarriers
-    family, SettingsPage, AboutPanel).
-  - Stores (`colonisationStore`, `carrierStore`).
-  - Hooks for live updates, keep-awake, theme and backend metadata.
+  - Component structure (SystemSelector, the SiteList family with its
+    LogisticsPanel, the FleetCarriers family, AlertBanners, SettingsPage with
+    AlertSettings, AboutPanel).
+  - Stores (`colonisationStore`, `carrierStore`, `logisticsStore`).
+  - Hooks for live updates, keep-awake, theme, backend metadata, the system's
+    logistics and alerts.
   - How the UI uses `/api/*` and AJAX long-polling at `/api/changes/longpoll`.
 - Fleet Carriers UI:
   - Carrier header, services and a transit chip when a jump is booked.
@@ -111,7 +119,8 @@ That document focuses on:
   - Known own/squadron carriers list.
 - Settings UI:
   - Journal directory override, on top of the detected default; the one
-    user-editable setting. The commander's name is not a setting (it is read
+    setting the backend keeps. Keep-awake and the alert choices are kept in
+    the browser instead. The commander's name is not a setting (it is read
     from the journals) and the dormant Inara configuration is yaml/env-only.
 - Runtime / launcher / tray stack:
   - `ApplicationInstanceLock` and single-instance behaviour.
@@ -149,6 +158,12 @@ anything. Before it existed the shape held by habit rather than by rule.
   staleness test emptied one entry at a time. It is empty, so the allowlist and
   that test are gone and the cap now applies to every scanned file without
   exception. `test_modules_within_line_limit`.
+- **One commodity key.** Colonisation and carrier data join on the key from
+  `models/commodity_key.py`; any other backend module spelling the journal's
+  `_name` suffix as a constant fails
+  [tests/structural/test_commodity_key_home.py](tests/structural/test_commodity_key_home.py),
+  `test_the_commodity_key_is_derived_in_one_place`, with a planted second
+  normaliser proving it in `test_a_planted_second_normaliser_is_caught`.
 
 The size scan reads TypeScript as well as Python, because four of the nineteen
 were front-end components. `buildexe.py` and `buildinstaller.py` are outside

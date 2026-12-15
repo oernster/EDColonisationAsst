@@ -17,30 +17,13 @@ from pathlib import Path
 import pytest
 
 import src.repositories.colonisation_repository as repo_mod
-from src.repositories.colonisation_mapping import normalise_commodity_key, row_to_site
+from src.repositories.colonisation_mapping import row_to_site
 from src.repositories.colonisation_repository import (
     ColonisationRepository,
     IColonisationRepository,
 )
 
 from tests.unit._test_coverage_repository_support import make_site
-
-
-# ---------------------------------------------------------------------------
-# normalise_commodity_key
-# ---------------------------------------------------------------------------
-
-
-def test_normalise_commodity_key_empty_inputs() -> None:
-    """Empty or whitespace-only names normalise to the empty string."""
-    assert normalise_commodity_key("") == ""
-    assert normalise_commodity_key("   ") == ""
-
-
-def test_normalise_commodity_key_journal_wrapper() -> None:
-    """Journal-style wrappers and suffixes are stripped to a canonical key."""
-    assert normalise_commodity_key("$Aluminium_Name;") == "aluminium"
-    assert normalise_commodity_key("  Steel ") == "steel"
 
 
 # ---------------------------------------------------------------------------

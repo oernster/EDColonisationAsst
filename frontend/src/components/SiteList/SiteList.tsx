@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Box, Collapse, Tabs, Tab, Typography } from '@mui/material';
 import { useColonisationStore } from '../../stores/colonisationStore';
 import { ConstructionSite } from '../../types/colonisation';
+import { LogisticsPanel } from './LogisticsPanel';
 import { SiteCard } from './SiteCard';
 import { SystemShoppingList } from './SystemShoppingList';
 import { SystemSummary } from './SystemSummary';
@@ -86,6 +87,7 @@ export const SiteList = ({ viewMode = 'system' }: { viewMode?: SiteListViewMode 
       {viewMode === 'system' && (
         <Collapse in={systemExpanded} timeout="auto" unmountOnExit>
           <SystemShoppingList commodities={shoppingList} />
+          <LogisticsPanel />
         </Collapse>
       )}
 

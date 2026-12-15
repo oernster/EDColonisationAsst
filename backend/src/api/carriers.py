@@ -37,7 +37,7 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/api/carriers", tags=["carriers"])
 
 
-def _now() -> datetime:
+def now_utc() -> datetime:
     """The current UTC time.
 
     The only wall-clock read in the carrier stack. The services below take it
@@ -48,7 +48,7 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _load_recent_journal_events() -> tuple[list[JournalEvent], Path | None, str | None]:
+def load_recent_journal_events() -> tuple[list[JournalEvent], Path | None, str | None]:
     """Parse recent journal files and return all relevant events.
 
     Fleet carrier related events are not guaranteed to appear in the *latest*
@@ -108,8 +108,8 @@ async def get_current_carrier() -> CurrentCarrierResponse:
     The carrier is then enriched with CarrierStats/CarrierLocation where
     available.
     """
-    events, _journal_dir, _ = _load_recent_journal_events()
-    return build_current_carrier_response(events, now=_now())
+    events, _journal_dir, _ = load_recent_journal_events()
+    return build_current_carrier_response(events, now=now_utc())
 
 
 @router.get("/current/state", response_model=CarrierStateResponse)
@@ -117,8 +117,8 @@ async def get_current_carrier_state() -> CarrierStateResponse:
     """Return a reconstructed snapshot of the commander's carrier.
 
     The snapshot includes:
-      - Identity (name, callsign, role, last-seen system) and, when a jump is
-        booked, where the carrier is heading and when it leaves
+      - Identity (name, callsign, role, last-seen system); when a jump is
+        booked, also where the carrier is heading and when it leaves
       - The per-commodity hold, anchored on the carrier's own Market.json
         export and carried forward by the commander's trades against it,
         with the age of that export and any tonnage it cannot account for
@@ -133,12 +133,12 @@ async def get_current_carrier_state() -> CarrierStateResponse:
     resolved from the journal window at all, not that the commander has
     undocked from one.
     """
-    events, journal_dir, _ = _load_recent_journal_events()
+    events, journal_dir, _ = load_recent_journal_events()
     if not events:
         raise HTTPException(status_code=404, detail="No journal data available")
 
     response = build_current_carrier_state_response(
-        events, journal_dir=journal_dir, now=_now()
+        events, journal_dir=journal_dir, now=now_utc()
     )
     if response is None:
         raise HTTPException(
@@ -157,5 +157,5 @@ async def get_my_carriers() -> MyCarriersResponse:
     *not* try to discover arbitrary third-party carriers beyond what the
     journal exposes for this commander.
     """
-    events, _journal_dir, _ = _load_recent_journal_events()
-    return build_my_carriers_response(events, now=_now())
+    events, _journal_dir, _ = load_recent_journal_events()
+    return build_my_carriers_response(events, now=now_utc())

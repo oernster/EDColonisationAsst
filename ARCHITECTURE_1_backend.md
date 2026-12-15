@@ -613,6 +613,17 @@ Key colonisation endpoints:
 - `GET /api/systems/current`: current system/station from `SystemTracker`.
 - `GET /api/system?name=...`: `SystemColonisationData` for one system.
 - `GET /api/system/commodities?name=...`: aggregated `CommodityAggregate` list.
+- `GET /api/system/logistics?name=...`: the system's remaining need per
+  commodity against the commander's carrier, with suggested-order inputs, trips
+  left in the current ship and this session's delivery rate
+  ([`api/logistics.py`](backend/src/api/logistics.py:1)). Nothing is stored:
+  each request takes the sites from the aggregator, rebuilds the carrier state
+  from the newest 25 journal files exactly as the carrier endpoints do and
+  reads `Loadout`, `LoadGame` and `ColonisationContribution` from the same
+  events. The arithmetic is pure, in
+  [`services/logistics.py`](backend/src/services/logistics.py:1). A carrier
+  whose hold has never been read reports its stock as unknown (null), never
+  zero; its open buy orders still show. A system with no sites answers 404.
 - `GET /api/sites`: global list of in‑progress and completed sites.
 - `GET /api/sites/{market_id}`: detail view of a single site.
 - `GET /api/stats`: high-level stats from the repository.

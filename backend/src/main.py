@@ -13,6 +13,7 @@ from .api.carriers import router as carriers_router
 from .api.changes import router as changes_router
 from .api.health import router as health_router
 from .api.journal import router as journal_router
+from .api.logistics import router as logistics_router
 from .api.request_guard import RequestGuardMiddleware, local_machine_names
 from .api.routes import router as colonisation_router, set_dependencies
 from .api.settings import router as settings_router
@@ -288,6 +289,7 @@ app.include_router(colonisation_router)
 app.include_router(settings_router)
 app.include_router(journal_router)
 app.include_router(carriers_router)
+app.include_router(logistics_router)
 app.include_router(changes_router)
 
 

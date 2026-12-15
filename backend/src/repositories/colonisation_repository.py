@@ -36,9 +36,10 @@ import json
 import sqlite3
 
 from ..models.colonisation import ConstructionSite
+from ..models.commodity_key import commodity_key
 from ..utils.logger import get_logger
 from .colonisation_db import ColonisationDatabase, resolve_db_file
-from .colonisation_mapping import normalise_commodity_key, row_to_site
+from .colonisation_mapping import row_to_site
 
 logger = get_logger(__name__)
 
@@ -229,7 +230,7 @@ class ColonisationRepository(IColonisationRepository):
             same commodity across events (e.g. "aluminium" vs
             "$Aluminium_Name;"). To ensure ColonisationContribution events
             update the correct Commodity row even when the raw strings differ,
-            we compare normalised keys derived via normalise_commodity_key(...)
+            we compare normalised keys derived via commodity_key(...)
             on both the stored commodity name and the incoming commodity_name.
         """
         site = await self.get_site_by_market_id(market_id)
@@ -239,7 +240,7 @@ class ColonisationRepository(IColonisationRepository):
             )
             return
 
-        target_key = normalise_commodity_key(commodity_name)
+        target_key = commodity_key(commodity_name)
         if not target_key:
             logger.warning(
                 "Cannot update commodity: empty commodity name for market ID %s",
@@ -249,7 +250,7 @@ class ColonisationRepository(IColonisationRepository):
 
         updated = False
         for commodity in site.commodities:
-            if normalise_commodity_key(commodity.name) == target_key:
+            if commodity_key(commodity.name) == target_key:
                 # Use the latest observed cumulative total. Journal semantics
                 # guarantee that TotalQuantity is non-decreasing, so a simple
                 # assignment is sufficient; however, guard against any

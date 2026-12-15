@@ -12,15 +12,13 @@ from ..models.carriers import (
     CarrierOrder,
     CarrierOrderType,
 )
+from ..models.commodity_key import commodity_key
 from ..models.journal_events import (
     CarrierTradeOrderEvent,
     JournalEvent,
 )
 from ..utils.logger import get_logger
-from .carrier_naming import (
-    _normalise_carrier_commodity_key,
-    _prettify_commodity_name,
-)
+from .carrier_naming import _prettify_commodity_name
 
 logger = get_logger(__name__)
 
@@ -95,8 +93,8 @@ def build_orders_for_carrier(
         if event.carrier_id != carrier_id:
             continue
 
-        commodity_key = _normalise_carrier_commodity_key(event.commodity or "")
-        if not commodity_key:
+        item_key = commodity_key(event.commodity or "")
+        if not item_key:
             # Ignore events with no usable commodity identifier.
             continue
 
@@ -104,9 +102,9 @@ def build_orders_for_carrier(
 
         # Explicit cancel: clear any existing orders and cargo entry.
         if raw.get("CancelTrade"):
-            buy_orders_by_commodity.pop(commodity_key, None)
-            sell_orders_by_commodity.pop(commodity_key, None)
-            cargo_by_commodity.pop(commodity_key, None)
+            buy_orders_by_commodity.pop(item_key, None)
+            sell_orders_by_commodity.pop(item_key, None)
+            cargo_by_commodity.pop(item_key, None)
             continue
 
         # Some journal variants clear an order by emitting a new CarrierTradeOrder
@@ -131,11 +129,11 @@ def build_orders_for_carrier(
 
         cleared_any = False
         if sale_present and sale_int == 0:
-            sell_orders_by_commodity.pop(commodity_key, None)
-            cargo_by_commodity.pop(commodity_key, None)
+            sell_orders_by_commodity.pop(item_key, None)
+            cargo_by_commodity.pop(item_key, None)
             cleared_any = True
         if purchase_present and purchase_int == 0:
-            buy_orders_by_commodity.pop(commodity_key, None)
+            buy_orders_by_commodity.pop(item_key, None)
             cleared_any = True
 
         # If this event only exists to clear orders, stop processing.
@@ -208,27 +206,27 @@ def build_orders_for_carrier(
 
         if order_type == CarrierOrderType.SELL:
             # Latest SELL order wins for this commodity.
-            sell_orders_by_commodity[commodity_key] = order
+            sell_orders_by_commodity[item_key] = order
             # A carrier cannot practically have both BUY and SELL orders for the
             # same commodity; discard any stale BUY for this key.
-            buy_orders_by_commodity.pop(commodity_key, None)
+            buy_orders_by_commodity.pop(item_key, None)
 
             # Reflect SELL orders into a simple cargo/market-stock view.
             # Only include commodities when we have a stock value (Stock or
             # Outstanding) from the journal.
             if derived_stock is None:
                 # Unknown stock: do not show a per-commodity row.
-                cargo_by_commodity.pop(commodity_key, None)
+                cargo_by_commodity.pop(item_key, None)
             else:
                 stock_qty = max(int(derived_stock), 0)
                 if stock_qty == 0:
-                    cargo_by_commodity.pop(commodity_key, None)
+                    cargo_by_commodity.pop(item_key, None)
                 else:
                     display_name = _prettify_commodity_name(
                         raw_name=event.commodity,
                         localised=event.commodity_localised,
                     )
-                    cargo_by_commodity[commodity_key] = {
+                    cargo_by_commodity[item_key] = {
                         "commodity_name": event.commodity,
                         "commodity_name_localised": display_name,
                         "stock": stock_qty,
@@ -237,10 +235,10 @@ def build_orders_for_carrier(
                     }
         else:
             # Latest BUY order wins for this commodity.
-            buy_orders_by_commodity[commodity_key] = order
+            buy_orders_by_commodity[item_key] = order
             # Likewise, a BUY order replaces any previous SELL configuration for
             # the same commodity.
-            sell_orders_by_commodity.pop(commodity_key, None)
+            sell_orders_by_commodity.pop(item_key, None)
 
     # Convert cargo map into CarrierCargoItem list
     cargo_items: list[CarrierCargoItem] = []

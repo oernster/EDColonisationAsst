@@ -99,6 +99,9 @@ The frontend talks to the backend over HTTP (REST + AJAX long-polling), using he
   - `/api/systems`: for the system selector.
   - `/api/system`: `SystemColonisationData` for the selected system.
   - `/api/system/commodities`: aggregated per‑commodity “shopping list”.
+  - `/api/system/logistics`: the selected system's need against the carrier,
+    trips left and this session's delivery rate. `useSystemLogistics` fetches
+    it when the system changes and again on every `edcaBackendChanged` event.
   - `/api/journal/status`: the commander's status (current system, name,
     session credit balance, docked context), read on demand from the newest
     journal file. The header shows it and `useBackendMeta` re-reads it on a
@@ -111,7 +114,11 @@ The frontend talks to the backend over HTTP (REST + AJAX long-polling), using he
   - When the backend ingests journal changes it bumps an in-process sequence and the long-poll returns immediately.
   - The UI then refetches `/api/systems` and `/api/system?name=<current>`.
 
-State is centralised in two Zustand stores:
+State is centralised in three Zustand stores:
+
+- [`logisticsStore`](frontend/src/stores/logisticsStore.ts:1)
+  - `logistics` (the `/api/system/logistics` answer) and `error`; written only
+    by `useSystemLogistics`, read by the logistics panel and the alerts.
 
 - [`colonisationStore`](frontend/src/stores/colonisationStore.ts:1)
   - `currentSystem`, `systemData`, `allSystems`, `loading`, `error`, `currentSystemInfo`, `settingsVersion`.
@@ -147,6 +154,34 @@ State is centralised in two Zustand stores:
       - Computed as `sum(provided_amount) / sum(required_amount) * 100` across all commodities for the site.
       - If the site has no commodity requirements yet, the UI shows an indeterminate progress bar with the text “Awaiting requirements”.
       - Note: this intentionally does **not** use the journal field `ConstructionProgress`, which can remain static while commodity deliveries are happening.
+
+- **LogisticsPanel**: [`LogisticsPanel.tsx`](frontend/src/components/SiteList/LogisticsPanel.tsx:1)
+
+  - Sits under the System Shopping List and reads `logisticsStore` only.
+  - Shows each needed commodity against the carrier's hold (need, on carrier,
+    short, surplus), with the age of the hold reading. An unseen carrier
+    and a hold never read both show "unknown" rather than zero; the panel
+    says what to do about each.
+  - Lists suggested carrier buy orders, largest shortfall first, beside any
+    order already open. Suggestions only: orders are placed in game.
+  - Gives the trips left in the current ship and this session's delivery rate
+    with a projected finish in hours of play.
+  - Copy puts the list on the clipboard as text; Save CSV downloads the same
+    four columns. A refused clipboard (usual on a plain-HTTP tablet address)
+    is said on screen with Save CSV offered instead.
+  - Every rule it applies lives in `logistics.ts` beside it, tested against
+    fixed values.
+
+- **AlertBanners**: [`AlertBanners.tsx`](frontend/src/components/Alerts/AlertBanners.tsx:1)
+
+  - Sits above the tabs, so a banner shows whichever tab is open.
+  - `useColonisationAlerts` compares each system snapshot with the one before
+    it: a commodity delivered in full or a site completing raises a banner. A
+    booked carrier jump raises one when it comes within the lead time. Nothing
+    is raised for what was already true when the page loaded.
+  - Which kinds show, the lead time (5 minutes by default) and an optional
+    tone are set under Settings (`AlertSettings`) and kept in `localStorage`
+    under `edcaAlertPreferences`.
 
 - **FleetCarriersPanel**: [`FleetCarriersPanel.tsx`](frontend/src/components/FleetCarriers/FleetCarriersPanel.tsx:1)
 

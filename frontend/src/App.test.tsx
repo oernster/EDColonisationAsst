@@ -34,6 +34,7 @@ vi.mock('./services/api', () => ({
     // Used by refreshFromBackend(); prevent errors if called.
     getSystems: vi.fn().mockResolvedValue([]),
     getSystemData: vi.fn().mockResolvedValue(null),
+    getSystemLogistics: vi.fn().mockResolvedValue(null),
     getCurrentSystem: mockGetCurrentSystem,
   },
 }));

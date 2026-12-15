@@ -160,6 +160,25 @@ class LoadGameEvent(JournalEvent):
     )
 
 
+class LoadoutEvent(JournalEvent):
+    """Loadout event - the ship the commander is flying and how it is fitted.
+
+    Only the cargo capacity matters here, for counting trips. It changes with
+    every refit (one Cutter measured at 64, 192, 256 and 0 tonnes at different
+    times), so only the newest Loadout says what the ship carries now.
+    """
+
+    ship: str | None = Field(default=None, description="Internal ship type")
+    ship_name: str | None = Field(
+        default=None, description="The name the commander gave the ship"
+    )
+    cargo_capacity: int | None = Field(
+        default=None,
+        ge=0,
+        description="Tonnes of cargo rack fitted; 0 for none, None when unstated",
+    )
+
+
 class CarrierLocationEvent(JournalEvent):
     """CarrierLocation event - location of a fleet carrier."""
 

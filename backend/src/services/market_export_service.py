@@ -17,7 +17,8 @@ from dataclasses import dataclass
 from datetime import datetime
 import json
 from pathlib import Path
-import re
+
+from ..models.commodity_key import commodity_key
 
 
 def _parse_ts(ts: str) -> datetime | None:
@@ -45,31 +46,6 @@ def _as_int(val: object) -> int | None:
 
 def _as_str(val: object) -> str | None:
     return val if isinstance(val, str) else None
-
-
-_NAME_TOKEN_RE = re.compile(r"^\$(?P<name>[a-z0-9_]+)_name;$", re.IGNORECASE)
-
-
-def normalise_market_item_name(raw_name: str) -> str:
-    """Convert Market.json 'Name' tokens into a stable commodity key.
-
-    Observed form:
-      - '$titanium_name;' -> 'titanium'
-
-    Fallback is best-effort: strip '$' and ';', remove a trailing '_name'.
-    """
-    name = (raw_name or "").strip()
-    if not name:
-        return ""
-
-    m = _NAME_TOKEN_RE.match(name)
-    if m:
-        return m.group("name").lower()
-
-    # Defensive fallback.
-    lowered = name.lower().strip("$;")
-    lowered = lowered.removesuffix("_name")
-    return lowered
 
 
 @dataclass(frozen=True)
@@ -128,14 +104,14 @@ def load_market_export(journal_dir: Path) -> MarketExportSnapshot | None:
             if not isinstance(it, dict):
                 continue
             name_token = _as_str(it.get("Name"))
-            commodity_key = normalise_market_item_name(name_token or "")
-            if not commodity_key:
+            item_key = commodity_key(name_token or "")
+            if not item_key:
                 # Without a stable key, we cannot merge/identify reliably.
                 continue
 
             items.append(
                 MarketExportItem(
-                    commodity_key=commodity_key,
+                    commodity_key=item_key,
                     name_token=name_token,
                     name_localised=_as_str(it.get("Name_Localised")),
                     demand=max(_as_int(it.get("Demand")) or 0, 0),

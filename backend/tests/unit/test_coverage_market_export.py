@@ -16,7 +16,6 @@ from src.services.market_export_service import (
     _as_str,
     _parse_ts,
     load_market_export,
-    normalise_market_item_name,
 )
 
 
@@ -48,16 +47,6 @@ def test_as_str_only_accepts_strings() -> None:
     """String coercion should pass strings through and reject other types."""
     assert _as_str("hello") == "hello"
     assert _as_str(5) is None
-
-
-def test_normalise_market_item_name_variants() -> None:
-    """Name normalisation should handle tokens, fallbacks and empty input."""
-    assert normalise_market_item_name("") == ""
-    assert normalise_market_item_name("$titanium_name;") == "titanium"
-    # Fallback path: not a well-formed token but ends with _name.
-    assert normalise_market_item_name("steel_name") == "steel"
-    # Fallback path: not a token and no _name suffix.
-    assert normalise_market_item_name("gold") == "gold"
 
 
 # ---------------------------------------------------------------------------

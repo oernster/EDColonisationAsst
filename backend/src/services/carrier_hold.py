@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..models.carriers import CarrierCargoItem
+from ..models.commodity_key import commodity_key
 from ..models.journal_events import MarketTransactionEvent
 from .market_export_service import MarketExportSnapshot
 
@@ -83,7 +84,7 @@ def _movements(
     for txn in transactions:
         if txn.market_id != carrier_market_id or txn.timestamp <= since:
             continue
-        key = (txn.commodity or "").strip().lower()
+        key = commodity_key(txn.commodity or "")
         if not key:
             continue
         net[key] = net.get(key, 0) + (-txn.count if txn.is_purchase else txn.count)

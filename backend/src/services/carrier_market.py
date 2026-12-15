@@ -17,13 +17,13 @@ from ..models.carriers import (
     CarrierOrder,
     CarrierSpaceUsage,
 )
+from ..models.commodity_key import commodity_key
 from ..models.journal_events import (
     CarrierStatsEvent,
     CarrierTradeOrderEvent,
     DockedEvent,
 )
 from ..utils.logger import get_logger
-from .carrier_naming import _normalise_carrier_commodity_key
 from .market_export_service import MarketExportSnapshot, load_market_export
 
 logger = get_logger(__name__)
@@ -69,7 +69,7 @@ def cancelled_since(
     """
     latest: dict[str, tuple[datetime, bool]] = {}
     for event in trade_events:
-        key = _normalise_carrier_commodity_key(event.commodity or "")
+        key = commodity_key(event.commodity or "")
         if not key:
             continue
         seen = latest.get(key)
@@ -158,7 +158,7 @@ def merge_market_export(
                 display = it.name_localised or it.commodity_key
                 key = it.commodity_key
 
-                if _normalise_carrier_commodity_key(key) in cancelled:
+                if commodity_key(key) in cancelled:
                     # The commander cancelled this after the export was
                     # written, so the export is simply out of date about it.
                     continue

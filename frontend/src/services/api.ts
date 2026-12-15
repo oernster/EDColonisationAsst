@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { SystemColonisationData, CurrentSystem } from '../types/colonisation';
 import { AppSettings } from '../types/settings';
+import { SystemLogistics } from '../types/logistics';
 import {
   CarrierState,
   CurrentCarrierResponse,
@@ -48,6 +49,14 @@ export const api = {
     return response.data;
   },
  
+  // Needs against the carrier, trips left and this session's delivery rate.
+  async getSystemLogistics(systemName: string): Promise<SystemLogistics> {
+    const response = await axios.get<SystemLogistics>(`${API_BASE_URL}/system/logistics`, {
+      params: { name: systemName },
+    });
+    return response.data;
+  },
+
   // Health check
   async healthCheck(): Promise<{ status: string; version: string; build_id: string; python_version: string }> {
     const response = await axios.get(`${API_BASE_URL}/health`);
@@ -82,7 +91,7 @@ export const api = {
 
   // --- Fleet carriers ---
 
-  // Are we currently docked at a carrier, and if so which one?
+  // Are we currently docked at a carrier? If so, which one?
   async getCurrentCarrier(): Promise<CurrentCarrierResponse> {
     const response = await axios.get<CurrentCarrierResponse>(`${API_BASE_URL}/carriers/current`);
     return response.data;

@@ -2,8 +2,8 @@
 
 Journal payloads carry commodity names in three shapes: a raw symbol
 (``lowtemperaturediamond``), a localised label the game supplies and
-``$name;`` wrappers. Both directions of that problem live here: one
-function for what the user reads, one for the key orders are matched on.
+``$name;`` wrappers. This module owns what the user reads; the key orders
+are matched on is ``models.commodity_key``, shared with colonisation data.
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ def _prettify_commodity_name(raw_name: str, localised: str | None = None) -> str
     if key in overrides:
         return overrides[key]
 
-    # Title-case the name but keep small connector words (and, of, in, the,
-    # etc.) lower-case unless they are the first word.
+    # Title-case the name but keep small connector words ("of", "in", "the"
+    # among others) lower-case unless they are the first word.
     words = name.split()
     if not words:
         return name
@@ -81,29 +81,3 @@ def _prettify_commodity_name(raw_name: str, localised: str | None = None) -> str
             normalised_words.append(base[:1].upper() + base[1:])
 
     return " ".join(normalised_words)
-
-
-def _normalise_carrier_commodity_key(name: str) -> str:
-    """
-    Normalise a carrier commodity identifier into a stable key.
-
-    This ensures that logically identical commodities with different raw
-    representations (e.g. "titanium", "Titanium", "$Titanium_Name;") are
-    treated as the same thing for order aggregation and cancellation.
-    """
-    key = (name or "").strip().lower()
-    if not key:
-        return key
-
-    # Strip journal-style wrappers.
-    if key.startswith("$") and key.endswith(";"):
-        key = key[1:-1]
-
-    # Strip a trailing "_name" suffix if present.
-    key = key.removesuffix("_name")
-
-    # Normalise separators and whitespace.
-    key = key.replace("_", " ")
-    key = key.replace(" ", "")
-
-    return key

@@ -6,7 +6,6 @@ _test_coverage_carrier_service_support.py.
 
 from src.models.carriers import CarrierOrderType, CarrierRole
 from src.services.carrier_service import (
-    _normalise_carrier_commodity_key,
     _prettify_commodity_name,
     build_current_carrier_response,
     build_current_carrier_state_response,
@@ -53,17 +52,6 @@ def test_prettify_title_cases_with_connector_words() -> None:
     """Wrappers are stripped, underscores spaced and connectors lowered."""
     assert _prettify_commodity_name("$Food_And_Water;") == "Food and Water"
     assert _prettify_commodity_name("titanium") == "Titanium"
-
-
-def test_normalise_commodity_key_variants() -> None:
-    """Wrapper, suffix and separator variants converge on one key."""
-    assert _normalise_carrier_commodity_key("") == ""
-    assert _normalise_carrier_commodity_key("   ") == ""
-    assert _normalise_carrier_commodity_key("$Titanium_Name;") == "titanium"
-    assert _normalise_carrier_commodity_key("food_name") == "food"
-    assert (
-        _normalise_carrier_commodity_key("Fruit And Vegetables") == "fruitandvegetables"
-    )
 
 
 def test_find_latest_carrier_stats_for_id_no_match_returns_none() -> None:

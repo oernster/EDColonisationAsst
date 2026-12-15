@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { AppSettings } from '../../types/settings';
 import { useColonisationStore } from '../../stores/colonisationStore';
 import { isMobileOrTablet } from '../../utils/device';
+import { AlertSettings } from './AlertSettings';
 
 // Only a last resort for the hints below, when the page is opened from
 // somewhere without a port in its address. The served port is authoritative.
@@ -147,6 +148,10 @@ export const SettingsPage = () => {
           (for example, tap the page background or any button). The header indicator should change
           from “Keep awake: Tap to enable” to “Keep awake: On”.
         </Typography>
+
+        <Divider sx={{ my: 2 }} />
+
+        <AlertSettings />
 
         <Divider sx={{ my: 2 }} />
 

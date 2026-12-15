@@ -2,14 +2,14 @@
 
 `Location`, `FSDJump`, `Docked` and `Undocked` are what SystemTracker follows
 to know where the commander is and what they are docked at; `Commander`
-carries who they are and `LoadGame` what they are worth as the session opens.
-The module is named for the commander rather than for the `Commander` event,
-which is one of the six.
+carries who they are, `LoadGame` what they are worth as the session opens and
+`Loadout` what their ship can carry. The module is named for the commander
+rather than for the `Commander` event, which is one of the seven.
 
 Every parser here is a direct field map onto its typed event. Nothing in this
 module normalises anything, which is the difference between it and
-colonisation_event_parser beside it: none of these four events has changed
-shape in service.
+colonisation_event_parser beside it: none of these events has changed shape
+in service.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from ..models.journal_events import (
     DockedEvent,
     FSDJumpEvent,
     LoadGameEvent,
+    LoadoutEvent,
     LocationEvent,
     UndockedEvent,
 )
@@ -119,10 +120,27 @@ def parse_load_game(data: dict[str, Any], timestamp: datetime) -> LoadGameEvent:
     )
 
 
+def parse_loadout(data: dict[str, Any], timestamp: datetime) -> LoadoutEvent:
+    """Parse Loadout event.
+
+    An unnamed ship is written with an empty ShipName (measured); that is no
+    name rather than a name, so it becomes None.
+    """
+    return LoadoutEvent(
+        timestamp=timestamp,
+        event=data["event"],
+        ship=data.get("Ship"),
+        ship_name=data.get("ShipName") or None,
+        cargo_capacity=data.get("CargoCapacity"),
+        raw_data=data,
+    )
+
+
 __all__ = [
     "parse_commander",
     "parse_docked",
     "parse_fsd_jump",
     "parse_load_game",
+    "parse_loadout",
     "parse_location",
 ]

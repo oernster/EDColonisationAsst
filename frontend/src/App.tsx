@@ -23,6 +23,8 @@ import { useKeepAwake } from './hooks/useKeepAwake';
 import { useKeepAwakePreference } from './hooks/useKeepAwakePreference';
 import { ThemeMode, useThemeMode } from './hooks/useThemeMode';
 import { useLiveUpdates } from './hooks/useLiveUpdates';
+import { useSystemLogistics } from './hooks/useSystemLogistics';
+import { AlertBanners } from './components/Alerts/AlertBanners';
 import { useBackendMeta } from './hooks/useBackendMeta';
 import { describeLocation, formatCredits } from './utils/commanderStatus';
 import { darkTheme, lightTheme } from './theme';
@@ -71,6 +73,7 @@ function App() {
   const commanderLocation = commanderStatus ? describeLocation(commanderStatus) : null;
 
   useLiveUpdates({ currentSystem, setSystemData, setAllSystems });
+  useSystemLogistics(currentSystem);
 
   const {
     status: keepAwakeStatus,
@@ -207,6 +210,9 @@ function App() {
               </Box>
             </Box>
           </Box>
+
+          {/* Above the tabs, so an alert shows whichever tab is open. */}
+          <AlertBanners />
 
           <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <Tabs value={currentTab} onChange={handleTabChange} aria-label="nav tabs">

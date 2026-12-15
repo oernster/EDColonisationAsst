@@ -55,10 +55,7 @@ from .carrier_fleet import build_my_carriers_response
 from .carrier_hold import derive_carrier_hold
 from .carrier_identity import build_identity_from_journal
 from .carrier_market import derive_space_usage, merge_market_export
-from .carrier_naming import (
-    _normalise_carrier_commodity_key,
-    _prettify_commodity_name,
-)
+from .carrier_naming import _prettify_commodity_name
 from .carrier_orders import build_orders_for_carrier
 from .carrier_status import derive_carrier_status
 from .carrier_transit import derive_carrier_transit
@@ -66,7 +63,6 @@ from .carrier_transit import derive_carrier_transit
 logger = get_logger(__name__)
 
 __all__ = [
-    "_normalise_carrier_commodity_key",
     "_prettify_commodity_name",
     "build_current_carrier_response",
     "build_current_carrier_state_response",

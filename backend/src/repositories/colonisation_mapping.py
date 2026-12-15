@@ -1,15 +1,11 @@
 """Translation between what SQLite stores and what the domain models expect.
 
-Two translations, both pure and both about the same problem: the same thing
-arrives written two different ways.
+`row_to_site` turns a stored row back into a `ConstructionSite`, rebuilding
+the commodities that were flattened into a JSON column. It touches no
+connection, so it takes part in no transaction.
 
-- `row_to_site` turns a stored row back into a `ConstructionSite`, rebuilding
-  the commodities that were flattened into a JSON column.
-- `normalise_commodity_key` reduces the several spellings Elite uses for one
-  commodity to a single key, so a contribution can find the row a depot
-  snapshot created.
-
-Neither touches a connection, so neither takes part in a transaction.
+The key a contribution uses to find the row a depot snapshot created is
+`models.commodity_key`, shared with the carrier views.
 """
 
 from __future__ import annotations
@@ -19,38 +15,6 @@ import json
 import sqlite3
 
 from ..models.colonisation import Commodity, ConstructionSite
-
-
-def normalise_commodity_key(name: str) -> str:
-    """Normalise a journal commodity identifier into a stable key.
-
-    Elite Dangerous sometimes uses slightly different strings for the same
-    underlying commodity across events, for example:
-
-      - "aluminium"
-      - "$Aluminium_Name;"
-
-    To ensure ColonisationContribution events can always be matched to the
-    commodities discovered via ColonisationConstructionDepot snapshots, we
-    convert both sides to a canonical, lower-case token:
-
-      - strip surrounding whitespace
-      - lower-case
-      - strip a leading "$" and trailing ";" if present
-      - strip a trailing "_name" suffix if present
-
-    The original, user-facing name remains in Commodity.name_localised.
-    """
-    key = name.strip().lower()
-    if not key:
-        return key
-
-    # Strip journal-style wrappers like "$Aluminium_Name;"
-    if key.startswith("$") and key.endswith(";"):
-        key = key[1:-1]
-
-    # Strip a trailing "_name" suffix if present.
-    return key.removesuffix("_name")
 
 
 def row_to_site(row: sqlite3.Row | None) -> ConstructionSite | None:
@@ -73,4 +37,4 @@ def row_to_site(row: sqlite3.Row | None) -> ConstructionSite | None:
     )
 
 
-__all__ = ["normalise_commodity_key", "row_to_site"]
+__all__ = ["row_to_site"]

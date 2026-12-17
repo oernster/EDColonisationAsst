@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new - EDCA</title>
-<meta name="description" content="EDCA's release history: every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<meta name="description" content="EDCA's release history: your carrier set against what the sites need, every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EDCA">
 <meta property="og:title" content="What's new - EDCA">
-<meta property="og:description" content="EDCA's release history: every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<meta property="og:description" content="EDCA's release history: your carrier set against what the sites need, every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
 <meta property="og:url" content="https://ernster.dev/EDColonisationAsst/whats-new.html">
 <meta property="og:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What's new - EDCA">
-<meta name="twitter:description" content="EDCA's release history: every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
+<meta name="twitter:description" content="EDCA's release history: your carrier set against what the sites need, every construction site under its own system, one journal folder everywhere, settings that survive upgrades, a Linux Flatpak, update checks from the tray, a fleet carrier view of its own and every release before them.">
 <meta name="twitter:image" content="https://ernster.dev/EDColonisationAsst/assets/social-card.png">
 <link rel="canonical" href="https://ernster.dev/EDColonisationAsst/whats-new.html">
 <meta name="author" content="Oliver Ernster">
@@ -47,12 +47,20 @@
   <div class="wrap">
     <header class="page-head">
       <h1>What's new</h1>
-      <p>Recent releases have turned the fleet carrier view into a view of the carrier itself, moved update checks to the tray where an installer can actually run, brought EDCA to Linux as a Flatpak and stopped shipping it as a packed executable that a virus scanner quarantined. The newest releases restore live updates in the installed builds, keep your settings across upgrades, read one journal folder everywhere, stop other websites from reaching EDCA through your browser and file every construction site under its own system. The latest sets your carrier's hold against what the sites still need, with the trips left, your delivery rate and alerts as things happen.</p>
+      <p>Recent releases have turned the fleet carrier view into a view of the carrier itself, moved update checks to the tray where an installer can actually run, brought EDCA to Linux as a Flatpak and stopped shipping it as a packed executable that a virus scanner quarantined. The newest releases restore live updates in the installed builds, keep your settings across upgrades, read one journal folder everywhere, stop other websites from reaching EDCA through your browser and file every construction site under its own system. The latest sets your carrier's hold against what the sites still need, with the trips left, your delivery rate and alerts as things happen, then makes quitting during an update check clean.</p>
     </header>
 
     <section>
       <h2>Changelog</h2>
       <div class="changelog">
+
+        <div class="card">
+          <div class="ver-tag">v4.0.1</div>
+          <h3>A clean quit during an update check</h3>
+          <ul>
+            <li>Quitting while the launch-time update check was still waiting on GitHub could leave an error behind on the check's own thread. That late answer is now dropped; any other fault in the check is still reported</li>
+          </ul>
+        </div>
 
         <div class="card">
           <div class="ver-tag">v4.0.0</div>

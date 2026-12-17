@@ -681,7 +681,7 @@ Backend tests under [`backend/tests/unit`](backend/tests/unit:1) cover:
   [`test_update_state.py`](backend/tests/unit/test_update_state.py:1)
   (remembering a skip; surviving every way that can fail)
 - Live update long-poll is exercised indirectly via API wiring tests and frontend integration.
-- Runtime/launcher/tray stack: [`test_runtime_components.py`](backend/tests/unit/test_runtime_components.py:1), [`test_runtime_entry.py`](backend/tests/unit/test_runtime_entry.py:1), [`test_launcher.py`](backend/tests/unit/test_launcher.py:1), [`test_tray_app.py`](backend/tests/unit/test_tray_app.py:1)
+- Runtime/launcher/tray stack: [`test_runtime_components.py`](backend/tests/unit/test_runtime_components.py:1), [`test_runtime_entry.py`](backend/tests/unit/test_runtime_entry.py:1), [`test_launcher.py`](backend/tests/unit/test_launcher.py:1), [`test_tray_app.py`](backend/tests/unit/test_tray_app.py:1), [`test_update_check_after_close.py`](backend/tests/unit/test_update_check_after_close.py:1) (an update check whose controller is deleted mid-request)
 
 The first‑run preload logic and DB versioning are exercised indirectly via:
 

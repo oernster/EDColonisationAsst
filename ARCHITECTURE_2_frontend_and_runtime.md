@@ -497,6 +497,14 @@ Key classes:
     would leave Qt nothing to consult, degrade to a direct connection and
     build the prompt on the worker thread. Proved offscreen rather than
     assumed.
+  - The controller can be deleted while the request is out, since the tray
+    lets go of it when EDCA quits. The worker's emit then raises
+    `RuntimeError` on a thread nothing catches, so the worker drops the
+    answer when `shiboken6.isValid` reports the controller gone and raises
+    anything else as before.
+    [`test_update_check_after_close.py`](backend/tests/unit/test_update_check_after_close.py:1)
+    deletes the controller mid-check and fails if anything escapes the
+    worker; it failed before the guard existed.
   - The rules live below it, inside the coverage gate: `update_service`
     decides, `version_compare` compares, `github_release_source` fetches and
     `update_state` remembers a skip. What is left here is Qt wiring and the
@@ -635,6 +643,8 @@ It is one script rather than one per distribution. The package manager is detect
   - [`test_app_singleton.py`](backend/tests/unit/test_app_singleton.py:1)
   - [`test_tray_app.py`](backend/tests/unit/test_tray_app.py:1)
   - [`test_help_menu.py`](backend/tests/unit/test_help_menu.py:1)
+  - [`test_tray_ui.py`](backend/tests/unit/test_tray_ui.py:1)
+  - [`test_update_check_after_close.py`](backend/tests/unit/test_update_check_after_close.py:1)
 
   exercise:
 
@@ -643,5 +653,7 @@ It is one script rather than one per distribution. The package manager is detect
   - Readiness probing and the status line it produces.
   - Single‑instance enforcement via `ApplicationInstanceLock`.
   - Frozen/runtime entry behaviour under error and success conditions.
+  - The tray's fallback window where no tray exists.
+  - An update check whose controller is deleted while the request is out.
 
 Together with [`ARCHITECTURE_1_backend.md`](ARCHITECTURE_1_backend.md:1), this file gives a complete view of how EDCA is built, run and presented to users: from journals and SQLite persistence through to React UI, Qt runtime and single‑instance guarantees.

@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import QMessageBox
+import shiboken6
 
 from .dialogs import present
 
@@ -130,10 +131,22 @@ class UpdateCheckController(QObject):
         thread.start()
 
     def _run(self, manual: bool) -> None:
-        """The worker body. Nothing here may touch a widget."""
+        """The worker body. Nothing here may touch a widget.
+
+        The tray can let go of this controller while the question is out
+        (quitting does), so Qt deletes it; the emit then raises on a thread
+        nothing would catch it on. Nobody is left to tell, so that answer is
+        dropped. Asking first whether the controller still exists would not
+        do: it can go between the asking and the emit. Anything else the emit
+        raises is still raised.
+        """
         skipped = None if manual else self._load_skipped()
         status = self._service.check(skipped)
-        self._result_ready.emit(status, manual)
+        try:
+            self._result_ready.emit(status, manual)
+        except RuntimeError:
+            if shiboken6.isValid(self):
+                raise
 
     def _apply_result(self, status: UpdateStatus, manual: bool) -> None:
         """Report the outcome. Runs on the interface thread."""

@@ -90,6 +90,7 @@ _OPEN_SOURCE_CREDITS: tuple[tuple[str, str, str], ...] = (
     ("Python", "PSF Licence", "the language the backend is written in"),
     ("PySide6 (Qt for Python)", "LGPL-3.0", "tray UI and dialogs"),
     ("FastAPI", "MIT", "backend web framework"),
+    ("Starlette", "BSD-3-Clause", "the ASGI toolkit FastAPI is built on"),
     ("Uvicorn", "BSD-3-Clause", "ASGI server"),
     ("Pydantic", "MIT", "data validation and settings"),
     ("aiofiles", "Apache-2.0", "async file access"),

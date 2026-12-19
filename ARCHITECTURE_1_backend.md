@@ -48,6 +48,7 @@ backend/
 │   │   ├── settings.py                # /api/settings endpoints
 │   │   ├── carriers.py                # /api/carriers endpoints (Fleet carriers)
 │   │   ├── logistics.py               # /api/system/logistics (need against carrier stock)
+│   │   ├── architects.py              # /api/system/architect (read and record, per system)
 │   │   └── journal.py                 # /api/journal/status, etc.
 │   ├── models/
 │   │   ├── __init__.py
@@ -118,6 +119,7 @@ backend/
 │   │   ├── version_compare.py         # Dotted-integer comparison that never guesses
 │   │   ├── update_service.py          # Whether to mention a release; which asset
 │   │   ├── update_state.py            # The skipped version, per user
+│   │   ├── architect_store.py         # Each system's typed-in architect, per user
 │   │   └── inara_service.py           # Thin wrapper around Inara API
 │   └── utils/
 │       ├── __init__.py
@@ -126,6 +128,7 @@ backend/
 │       ├── ports.py                   # Probing and choosing a bindable port
 │       ├── windows.py                 # Windows-only helpers
 │       ├── user_data.py               # Where the app may write its own files
+│       ├── atomic_file.py             # Writing a file so no half of it is left behind
 │       └── runtime.py                 # Mode, sandbox and packaged detection
 └── tests/
     ├── unit/                          # Unit and integration-style tests
@@ -150,6 +153,8 @@ On startup, the lifespan context manager `lifespan(app)`:
    - [`SystemTracker`](backend/src/services/system_tracker.py:1)
    - [`JournalParser`](backend/src/services/journal_parser.py:86)
    - [`FileWatcher`](backend/src/services/file_watcher.py:44)
+   - [`SystemArchitectStore`](backend/src/services/architect_store.py:1), over
+     `system-architects.json` in the per-user directory (see 8 below)
 
 3. Stores them on `app.state` and wires dependencies:
 
@@ -629,6 +634,18 @@ Key colonisation endpoints:
   [`services/logistics.py`](backend/src/services/logistics.py:1). A carrier
   whose hold has never been read reports its stock as unknown (null), never
   zero; its open buy orders still show. A system with no sites answers 404.
+- `GET /api/system/architect?name=...` and `PUT /api/system/architect`: the
+  commander recorded as a system's architect
+  ([`api/architects.py`](backend/src/api/architects.py:1)). The journal names
+  no architect (no location event carries one), so this is the one fact in the
+  system view the commander types in. Both names arrive trimmed; a blank
+  architect clears the record; a name over `ARCHITECT_NAME_MAX_LENGTH` is
+  refused with 422. It is kept in `system-architects.json` beside the update
+  state, never in the colonisation database: that database is derived and is
+  deleted on a schema change, while a typed name can be rebuilt from nothing.
+  A file that exists but cannot be read is never saved over; the save answers
+  500 naming the file instead. A save bumps the change bus so other open
+  windows refetch.
 - `GET /api/sites`: global list of in‑progress and completed sites.
 - `GET /api/sites/{market_id}`: detail view of a single site.
 - `GET /api/stats`: high-level stats from the repository.
@@ -666,6 +683,9 @@ Backend tests under [`backend/tests/unit`](backend/tests/unit:1) cover:
   [`test_logistics_session.py`](backend/tests/unit/test_logistics_session.py:1)
   (cargo capacity, trips, the session's contributions and the delivery rate) and
   [`test_api_logistics.py`](backend/tests/unit/test_api_logistics.py:1)
+- System architects: [`test_architect_store.py`](backend/tests/unit/test_architect_store.py:1)
+  (absence, persistence, clearing, a damaged file never saved over, a failed
+  write reported) and [`test_api_architects.py`](backend/tests/unit/test_api_architects.py:1)
 - Startup: [`test_startup_ingestion.py`](backend/tests/unit/test_startup_ingestion.py:1),
   [`test_startup_progress.py`](backend/tests/unit/test_startup_progress.py:1),
   [`test_lifespan_readiness.py`](backend/tests/unit/test_lifespan_readiness.py:1)

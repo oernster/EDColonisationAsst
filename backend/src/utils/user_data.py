@@ -22,6 +22,12 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from .runtime import is_packaged
+
+# Where a source checkout keeps per-user state: beside the packages that use
+# it, so development never touches an installed copy's files.
+_SOURCE_STATE_DIR = Path(__file__).resolve().parent.parent
+
 # The per-user directory the application owns, under whichever base the platform
 # gives it. The same name on every platform, so a user who moves between them
 # recognises it.
@@ -66,3 +72,16 @@ def user_data_dir() -> Path:
         return Path(data_home) / APP_DIR_NAME
 
     return Path.home().joinpath(*_XDG_DATA_FALLBACK) / APP_DIR_NAME
+
+
+def user_state_file(filename: str) -> Path:
+    """Return where a per-user state file called `filename` lives.
+
+    Beside the source packages in development and under `user_data_dir` in a
+    packaged build. The user-local directory is what makes the state survive
+    an upgrade replacing the install directory. One home for the rule, so the
+    remembered update skip and the recorded architects cannot drift apart.
+    """
+    if not is_packaged():
+        return _SOURCE_STATE_DIR / filename
+    return user_data_dir() / filename

@@ -259,6 +259,10 @@ backend/src/colonisation.db-wal
 # reason as the database beside it: one machine's choice, not the project's.
 backend/src/update-state.json
 
+# The architect typed in for each system. Local state for the same reason: one
+# commander's record, never the project's.
+backend/src/system-architects.json
+
 # installation files
 EDColonisationAsstInstaller.exe
 EDColonisationAsst.exe

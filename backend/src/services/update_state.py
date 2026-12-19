@@ -16,8 +16,7 @@ import json
 from pathlib import Path
 
 from ..utils.logger import get_logger
-from ..utils.runtime import is_packaged
-from ..utils.user_data import user_data_dir
+from ..utils.user_data import user_state_file
 
 logger = get_logger(__name__)
 
@@ -28,15 +27,11 @@ _SKIPPED_KEY = "skipped_version"
 def resolve_state_file() -> Path:
     """Return where the skipped version is recorded.
 
-    Mirrors `resolve_db_file`: beside the source packages in development and
-    under the user-local directory in a packaged build. The user-local
-    directory is what makes a skip survive an upgrade replacing the install
-    directory; it is also why this is not kept next to the recorded port.
+    See `user_state_file`: beside the source packages in development and
+    under the user-local directory in a packaged build, which is what makes a
+    skip survive an upgrade replacing the install directory.
     """
-    if not is_packaged():
-        return Path(__file__).parent.parent / _STATE_FILENAME
-
-    return user_data_dir() / _STATE_FILENAME
+    return user_state_file(_STATE_FILENAME)
 
 
 def _read_state(state_file: Path) -> dict[str, object]:

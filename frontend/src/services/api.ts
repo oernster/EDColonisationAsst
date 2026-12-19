@@ -1,5 +1,9 @@
 import axios from 'axios';
-import { SystemColonisationData, CurrentSystem } from '../types/colonisation';
+import {
+  SystemArchitect,
+  SystemColonisationData,
+  CurrentSystem,
+} from '../types/colonisation';
 import { AppSettings } from '../types/settings';
 import { SystemLogistics } from '../types/logistics';
 import {
@@ -53,6 +57,26 @@ export const api = {
   async getSystemLogistics(systemName: string): Promise<SystemLogistics> {
     const response = await axios.get<SystemLogistics>(`${API_BASE_URL}/system/logistics`, {
       params: { name: systemName },
+    });
+    return response.data;
+  },
+
+  // The architect recorded for a system; null architect when none is.
+  async getSystemArchitect(systemName: string): Promise<SystemArchitect> {
+    const response = await axios.get<SystemArchitect>(`${API_BASE_URL}/system/architect`, {
+      params: { name: systemName },
+    });
+    return response.data;
+  },
+
+  // Record a system's architect; null or blank clears it.
+  async setSystemArchitect(
+    systemName: string,
+    architect: string | null,
+  ): Promise<SystemArchitect> {
+    const response = await axios.put<SystemArchitect>(`${API_BASE_URL}/system/architect`, {
+      system_name: systemName,
+      architect,
     });
     return response.data;
   },

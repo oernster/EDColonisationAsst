@@ -1,6 +1,6 @@
 """API request and response models"""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .carriers import CarrierIdentity, CarrierState
 from .colonisation import CommodityAggregate, ConstructionSite
@@ -73,14 +73,14 @@ class StartupProgressResponse(BaseModel):
     percent: int | None = Field(
         default=None,
         description=(
-            "Completion by bytes, or null when no total is known yet. Bytes "
+            "Completion by bytes; null when no total is known yet. Bytes "
             "rather than files, because journal files vary hugely in size and "
             "counting files makes the bar lurch."
         ),
     )
     message: str | None = Field(
         default=None,
-        description="Status line for this stage, or null to keep the current one.",
+        description="Status line for this stage; null keeps the current one.",
     )
     explanation: str | None = Field(
         default=None,
@@ -156,3 +156,36 @@ class MyCarriersResponse(BaseModel):
         default_factory=list,
         description="Fleet carriers belonging to the commander's squadron.",
     )
+
+
+# A generous bound on a typed architect name. It is not the game's own limit on
+# a commander name, which this code does not know; it exists so a value from
+# outside cannot grow the per-user file without end.
+ARCHITECT_NAME_MAX_LENGTH = 64
+
+
+class SystemArchitect(BaseModel):
+    """The architect recorded for a system, as read and as saved.
+
+    Both names arrive trimmed. A blank architect means none and clears the
+    record; a blank system name is refused.
+    """
+
+    system_name: str = Field(min_length=1, description="Star system name")
+    architect: str | None = Field(
+        default=None,
+        max_length=ARCHITECT_NAME_MAX_LENGTH,
+        description="Commander recorded as the system's architect; null for none.",
+    )
+
+    @field_validator("system_name", mode="before")
+    @classmethod
+    def _trim_system(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("architect", mode="before")
+    @classmethod
+    def _trim_architect(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
+from .api.architects import router as architects_router
 from .api.carriers import router as carriers_router
 from .api.changes import router as changes_router
 from .api.health import router as health_router
@@ -19,6 +20,7 @@ from .api.routes import router as colonisation_router, set_dependencies
 from .api.settings import router as settings_router
 from .config import get_config
 from .repositories.colonisation_repository import ColonisationRepository
+from .services.architect_store import SystemArchitectStore, resolve_architects_file
 from .services.data_aggregator import DataAggregator
 from .services.file_watcher import FileWatcher
 from .services.journal_parser import JournalParser
@@ -111,6 +113,7 @@ async def lifespan(app: FastAPI):
     app.state.aggregator = aggregator
     app.state.system_tracker = system_tracker
     app.state.file_watcher = file_watcher
+    app.state.architect_store = SystemArchitectStore(resolve_architects_file())
 
     # Set dependencies for API routes
     set_dependencies(repository, aggregator, system_tracker)
@@ -290,6 +293,7 @@ app.include_router(settings_router)
 app.include_router(journal_router)
 app.include_router(carriers_router)
 app.include_router(logistics_router)
+app.include_router(architects_router)
 app.include_router(changes_router)
 
 

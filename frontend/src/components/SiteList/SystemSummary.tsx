@@ -1,6 +1,7 @@
 import { Box, Collapse, Grid, IconButton, Paper, Typography } from '@mui/material';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { SystemColonisationData } from '../../types/colonisation';
+import { SystemArchitectField } from './SystemArchitectField';
 
 interface SystemSummaryProps {
   systemData: SystemColonisationData;
@@ -29,9 +30,12 @@ export const SystemSummary = ({
           mb: expanded ? 2 : 0,
         }}
       >
-        <Typography variant="h5">
-          {systemData.system_name}
-        </Typography>
+        <Box>
+          <Typography variant="h5">
+            {systemData.system_name}
+          </Typography>
+          <SystemArchitectField systemName={systemData.system_name} />
+        </Box>
         <IconButton
           size="small"
           onClick={onToggle}

@@ -1,6 +1,5 @@
 """API routes for application settings"""
 
-import os
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -9,6 +8,7 @@ import yaml
 from ..config import get_config, get_config_paths
 from ..models.api_models import AppSettings
 from ..services.change_bus import change_bus
+from ..utils.atomic_file import write_text_atomically
 from ..utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -18,7 +18,6 @@ router = APIRouter(prefix="/api/settings", tags=["settings"])
 # A damaged config.yaml is renamed to this; further damage gets a numbered
 # copy, so a file kept aside earlier is never overwritten.
 _DAMAGED_SUFFIX = ".damaged"
-_PARTIAL_SUFFIX = ".partial"
 
 
 def _keep_aside(path: Path) -> Path:
@@ -63,14 +62,7 @@ def _load_for_update(path: Path) -> dict:
 
 def _write_atomically(path: Path, data: dict) -> None:
     """Write the settings so an interruption never leaves a half-written file."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(path.name + _PARTIAL_SUFFIX)
-    try:
-        with open(partial, "w", encoding="utf-8") as handle:
-            yaml.dump(data, handle, default_flow_style=False)
-        os.replace(partial, path)
-    finally:
-        partial.unlink(missing_ok=True)
+    write_text_atomically(path, yaml.dump(data, default_flow_style=False))
 
 
 @router.get("", response_model=AppSettings)

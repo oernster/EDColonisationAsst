@@ -40,6 +40,7 @@ frontend/
     │   ├── SiteList/
     │   │   ├── SiteList.tsx           # The tab: selection, loading, error
     │   │   ├── SystemSummary.tsx      # Counts and overall progress
+    │   │   ├── SystemArchitectField.tsx # The recorded architect, under the system name
     │   │   ├── SystemShoppingList.tsx # The aggregated per-commodity list
     │   │   ├── SiteCard.tsx           # One construction site
     │   │   ├── siteAggregation.ts     # The arithmetic, lifted out of the components
@@ -85,6 +86,7 @@ frontend/
     │   ├── useLiveUpdates.ts         # AJAX long-poll loop and its backoff
     │   ├── useBackendMeta.ts         # Version, health and the commander status
     │   ├── useSystemLogistics.ts     # Fetches the selected system's logistics
+    │   ├── useSystemArchitect.ts     # Reads and saves a system's recorded architect
     │   ├── useColonisationAlerts.ts  # Raises alerts as state changes
     │   ├── useNow.ts                 # A clock that ticks while it is wanted
     │   ├── useThemeMode.ts           # Theme choice, persisted
@@ -117,6 +119,10 @@ The frontend talks to the backend over HTTP (REST + AJAX long-polling), using he
   - `/api/system/logistics`: the selected system's need against the carrier,
     trips left and this session's delivery rate. `useSystemLogistics` fetches
     it when the system changes and again on every `edcaBackendChanged` event.
+  - `/api/system/architect`: the commander recorded as the system's architect,
+    read and saved (PUT) by `useSystemArchitect` the same way: fetched on a
+    system change and on every `edcaBackendChanged` event, a reply for a
+    system no longer shown dropped.
   - `/api/journal/status`: the commander's status (current system, name,
     session credit balance, docked context), read on demand from the newest
     journal file. The header shows it and `useBackendMeta` re-reads it on a
@@ -163,12 +169,30 @@ State is centralised in three Zustand stores:
     - Uses `siteAggregation.ts` to re‑aggregate commodities for the **System
       Shopping List**. The arithmetic lives there rather than inside the
       components, which is what let each of them come back under the size limit.
+      The list is ordered alphabetically by the name the commander reads, so a
+      delivery never reorders it; the backend's own aggregate stays most needed
+      first, because its system summary reads the first entry.
+    - Each in-progress `SiteCard` offers **All / Incomplete**, hiding delivered
+      commodities. `SiteList` holds the choice, so it survives a move to
+      another station's tab, which mounts a fresh card.
     - Displays per‑commodity progress and **per‑site overall delivery progress** with MUI progress bars and chips.
     - Per‑site progress bar semantics:
       - Labelled **Commodities Delivered** in the UI.
       - Computed as `sum(provided_amount) / sum(required_amount) * 100` across all commodities for the site.
       - If the site has no commodity requirements yet, the UI shows an indeterminate progress bar with the text “Awaiting requirements”.
       - Note: this intentionally does **not** use the journal field `ConstructionProgress`, which can remain static while commodity deliveries are happening.
+
+- **SystemArchitectField**: [`SystemArchitectField.tsx`](frontend/src/components/SiteList/SystemArchitectField.tsx:1)
+
+  - Sits under the system name in `SystemSummary`. The journal names no
+    architect. In a multi-commander setup the commander hauling is often not
+    the one who claimed the system, so the name is typed in per system.
+  - Shows the recorded name with a "you" marker when it matches the
+    commander in `currentSystemInfo`, compared without regard to case.
+  - When nothing is recorded and the commander is known, "I'm the architect"
+    records that commander in one click. The pencil edits the name; Enter
+    saves, Escape cancels, an empty name clears it. A failed save keeps the
+    typed name and shows the backend's reason.
 
 - **LogisticsPanel**: [`LogisticsPanel.tsx`](frontend/src/components/SiteList/LogisticsPanel.tsx:1)
 

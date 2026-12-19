@@ -20,6 +20,7 @@ import src.config as config_mod
 from src.api import settings as settings_api
 from src.config import AppConfig, JournalConfig
 from src.models.api_models import AppSettings
+from src.utils import atomic_file
 
 _NEW_FOLDER = "D:/Journals"
 
@@ -90,16 +91,18 @@ async def test_an_interrupted_write_leaves_the_previous_file_intact(
     original = "journal:\n  directory: C:/old\nserver:\n  host: 127.0.0.1\n"
     config_file.write_text(original, encoding="utf-8")
 
-    def interrupted_dump(data, stream, **kwargs) -> None:
-        stream.write("journal:\n")
+    def interrupted_replace(source, target) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr(settings_api.yaml, "dump", interrupted_dump)
+    # The new text is fully written to the partial file; the step that would
+    # make it the real one is what fails.
+    monkeypatch.setattr(atomic_file.os, "replace", interrupted_replace)
 
     with pytest.raises(OSError):
         await _save()
 
     assert config_file.read_text(encoding="utf-8") == original
+    assert list(config_file.parent.glob("*.partial")) == []
 
 
 @pytest.mark.asyncio

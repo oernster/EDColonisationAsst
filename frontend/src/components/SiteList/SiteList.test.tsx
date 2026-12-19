@@ -14,7 +14,7 @@
  */
 
 import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SiteList } from './SiteList'
 import {
@@ -23,6 +23,7 @@ import {
   isStationCompleted,
   visibleCommodities,
 } from './siteAggregation'
+import { api } from '../../services/api'
 import { useColonisationStore } from '../../stores/colonisationStore'
 import {
   Commodity,
@@ -209,6 +210,11 @@ describe('siteAggregation', () => {
 describe('SiteList', () => {
   beforeEach(() => {
     setSystem(systemWith([site()]))
+    // The summary asks for the recorded architect; no backend runs here.
+    vi.spyOn(api, 'getSystemArchitect').mockImplementation(async (name) => ({
+      system_name: name,
+      architect: null,
+    }))
   })
 
   it('says there are no sites at all when the system is empty', () => {

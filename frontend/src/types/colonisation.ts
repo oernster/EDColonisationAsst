@@ -56,6 +56,15 @@ export interface CommodityAggregate {
   progress_percentage: number;
 }
 
+/**
+ * The architect a commander recorded for a system (GET/PUT /api/system/architect).
+ * The journal names none, so it is typed in; null means none is recorded.
+ */
+export interface SystemArchitect {
+  system_name: string;
+  architect: string | null;
+}
+
 export interface CurrentSystem {
   current_system: string | null;
   /**

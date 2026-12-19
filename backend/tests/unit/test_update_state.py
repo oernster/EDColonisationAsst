@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from src.services import update_state
 from src.services.update_state import (
     load_skipped_version,
     resolve_state_file,
     save_skipped_version,
 )
+from src.utils import user_data
 
 
 # ------------------------------------------------------------------- location
@@ -28,7 +28,7 @@ from src.services.update_state import (
 def test_a_source_checkout_keeps_the_file_beside_the_packages(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(update_state, "is_packaged", lambda: False)
+    monkeypatch.setattr(user_data, "is_packaged", lambda: False)
 
     path = resolve_state_file()
 
@@ -41,7 +41,7 @@ def test_a_packaged_build_keeps_the_file_under_local_appdata(
     tmp_path: Path,
 ) -> None:
     """It must outlive the install directory, which an upgrade replaces."""
-    monkeypatch.setattr(update_state, "is_packaged", lambda: True)
+    monkeypatch.setattr(user_data, "is_packaged", lambda: True)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
 
     path = resolve_state_file()
@@ -54,7 +54,7 @@ def test_a_packaged_build_uses_the_xdg_data_directory(
     tmp_path: Path,
 ) -> None:
     """Off Windows it follows XDG, so a flatpak records the skip somewhere real."""
-    monkeypatch.setattr(update_state, "is_packaged", lambda: True)
+    monkeypatch.setattr(user_data, "is_packaged", lambda: True)
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
 

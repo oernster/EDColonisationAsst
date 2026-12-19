@@ -6,7 +6,11 @@ import { LogisticsPanel } from './LogisticsPanel';
 import { SiteCard } from './SiteCard';
 import { SystemShoppingList } from './SystemShoppingList';
 import { SystemSummary } from './SystemSummary';
-import { aggregateCommodities, isStationCompleted } from './siteAggregation';
+import {
+  aggregateCommodities,
+  CommodityFilter,
+  isStationCompleted,
+} from './siteAggregation';
 
 export type SiteListViewMode = 'system' | 'stations' | 'completed_stations';
 
@@ -34,6 +38,8 @@ export const SiteList = ({ viewMode = 'system' }: { viewMode?: SiteListViewMode 
   const { systemData } = useColonisationStore();
   const [systemExpanded, setSystemExpanded] = useState(true);
   const [stationTab, setStationTab] = useState(0);
+  // Held here rather than in the card, which remounts per station tab.
+  const [commodityFilter, setCommodityFilter] = useState<CommodityFilter>('all');
 
   const filteredConstructionSites = useMemo(() => {
     if (!systemData) return [] as ConstructionSite[];
@@ -112,7 +118,14 @@ export const SiteList = ({ viewMode = 'system' }: { viewMode?: SiteListViewMode 
             </Tabs>
           </Box>
 
-          {selectedSite && <SiteCard key={selectedSite.market_id} site={selectedSite} />}
+          {selectedSite && (
+            <SiteCard
+              key={selectedSite.market_id}
+              site={selectedSite}
+              commodityFilter={commodityFilter}
+              onCommodityFilterChange={setCommodityFilter}
+            />
+          )}
         </>
       )}
     </Box>

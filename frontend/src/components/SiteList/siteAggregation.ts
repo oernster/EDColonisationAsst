@@ -1,18 +1,21 @@
 /**
  * The arithmetic behind the system view, kept away from the components.
  *
- * Three derivations, all pure and all worth testing without rendering
+ * The derivations, all pure and all worth testing without rendering
  * anything:
  *
  * - `aggregateCommodities` rolls every site's requirements into one shopping
  *   list for the system.
  * - `isStationCompleted` decides which sites count as finished, which is what
- *   the in-progress and completed tabs filter on.
+ *   the in-progress and completed tabs filter on. It rests on
+ *   `isCommodityDelivered`, which `visibleCommodities` also uses to hide a
+ *   site's delivered commodities when the commander asks for Incomplete.
  * - `siteDeliveryProgress` works out how far one site has got, from commodity
  *   totals rather than from the journal's own progress field.
  */
 
 import {
+  Commodity,
   CommodityAggregate,
   CommodityStatus,
   ConstructionSite,
@@ -23,8 +26,12 @@ const FULLY_COMPLETE_PERCENTAGE = 100
 /**
  * Roll the commodities of every site into one list for the whole system.
  *
- * Ordered by how much is still outstanding, so the commodity the commander
- * most needs to go and buy is at the top.
+ * Ordered alphabetically by the name the commander reads, with the journal key
+ * breaking a tie. The list used to be ordered by how much was outstanding,
+ * which reshuffled it after every delivery and read as random (reported on the
+ * .github repo, issue 1); a fixed order lets the commander find a row by eye.
+ * The backend's own aggregate keeps its most-needed-first order, since its
+ * system summary reads the first entry as the most needed commodity.
  */
 export const aggregateCommodities = (
   sites: ConstructionSite[],
@@ -102,10 +109,31 @@ export const aggregateCommodities = (
     },
   )
 
-  aggregates.sort((a, b) => b.total_remaining - a.total_remaining)
+  aggregates.sort(
+    (a, b) =>
+      a.commodity_name_localised.localeCompare(b.commodity_name_localised, undefined, {
+        sensitivity: 'base',
+      }) || a.commodity_name.localeCompare(b.commodity_name),
+  )
 
   return aggregates
 }
+
+/** Whether a site has had all it wants of one commodity. */
+export const isCommodityDelivered = (commodity: Commodity): boolean =>
+  commodity.remaining_amount === 0 || commodity.status === CommodityStatus.COMPLETED
+
+/** Which of a site's commodities its card shows. */
+export type CommodityFilter = 'all' | 'incomplete'
+
+/** A site's commodities as the card shows them under `filter`, order kept. */
+export const visibleCommodities = (
+  commodities: Commodity[],
+  filter: CommodityFilter,
+): Commodity[] =>
+  filter === 'incomplete'
+    ? commodities.filter((c) => !isCommodityDelivered(c))
+    : commodities
 
 /**
  * Whether a station counts as finished.
@@ -116,10 +144,7 @@ export const aggregateCommodities = (
  */
 export const isStationCompleted = (site: ConstructionSite): boolean => {
   const hasAllCommoditiesDelivered =
-    site.commodities.length === 0 ||
-    site.commodities.every(
-      (c) => c.remaining_amount === 0 || c.status === CommodityStatus.COMPLETED,
-    )
+    site.commodities.length === 0 || site.commodities.every(isCommodityDelivered)
 
   return (
     Boolean(site.construction_complete) &&

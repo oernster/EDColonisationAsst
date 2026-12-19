@@ -13,7 +13,7 @@
  * left where it is and still passes; this file does not duplicate it.
  */
 
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { SiteList } from './SiteList'
@@ -21,6 +21,7 @@ import {
   aggregateCommodities,
   displayedProgress,
   isStationCompleted,
+  visibleCommodities,
 } from './siteAggregation'
 import { useColonisationStore } from '../../stores/colonisationStore'
 import {
@@ -123,17 +124,39 @@ describe('siteAggregation', () => {
     expect(aggregate.sites_requiring).toEqual(['Still Wants It'])
   })
 
-  it('orders the list by what is most outstanding', () => {
+  it('orders the list alphabetically by the name the commander reads', () => {
     const aggregates = aggregateCommodities([
       site({
         commodities: [
-          commodity({ name: 'small', remaining_amount: 1, required_amount: 10 }),
-          commodity({ name: 'large', remaining_amount: 900, required_amount: 900 }),
+          commodity({ name: 'zz', name_localised: 'Titanium', remaining_amount: 900 }),
+          commodity({ name: 'aa', name_localised: 'Steel', remaining_amount: 1 }),
+          commodity({ name: 'mm', name_localised: 'aluminium', remaining_amount: 50 }),
         ],
       }),
     ])
 
-    expect(aggregates.map((a) => a.commodity_name)).toEqual(['large', 'small'])
+    expect(aggregates.map((a) => a.commodity_name_localised)).toEqual([
+      'aluminium',
+      'Steel',
+      'Titanium',
+    ])
+  })
+
+  it('keeps a row where it is when a delivery lands (GitHub issue, .github#1)', () => {
+    const before = [
+      commodity({ name: 'steel', name_localised: 'Steel', required_amount: 900, provided_amount: 0, remaining_amount: 900 }),
+      commodity({ name: 'titanium', name_localised: 'Titanium', required_amount: 100, provided_amount: 0, remaining_amount: 100 }),
+    ]
+    // Steel falls from the most outstanding to the least after a delivery.
+    const after = [
+      commodity({ name: 'steel', name_localised: 'Steel', required_amount: 900, provided_amount: 890, remaining_amount: 10 }),
+      before[1],
+    ]
+
+    const order = (commodities: Commodity[]) =>
+      aggregateCommodities([site({ commodities })]).map((a) => a.commodity_name)
+
+    expect(order(after)).toEqual(order(before))
   })
 
   it('calls a commodity with nothing required fully complete', () => {
@@ -153,6 +176,26 @@ describe('siteAggregation', () => {
     expect(isStationCompleted(completedSite({ construction_complete: false }))).toBe(false)
     // Flagged complete, yet a commodity is still outstanding.
     expect(isStationCompleted(completedSite({ commodities: [commodity()] }))).toBe(false)
+  })
+
+  it('hides delivered commodities only when asked to', () => {
+    const delivered = commodity({
+      name: 'steel',
+      remaining_amount: 0,
+      status: CommodityStatus.COMPLETED,
+    })
+    const outstanding = commodity({ name: 'titanium' })
+    // Remaining zero alone counts as delivered, as it does for a station.
+    const zeroed = commodity({ name: 'copper', remaining_amount: 0 })
+
+    expect(visibleCommodities([delivered, outstanding, zeroed], 'all')).toEqual([
+      delivered,
+      outstanding,
+      zeroed,
+    ])
+    expect(visibleCommodities([delivered, outstanding, zeroed], 'incomplete')).toEqual([
+      outstanding,
+    ])
   })
 
   it('clamps the displayed progress and reports a complete site as 100', () => {
@@ -223,6 +266,61 @@ describe('SiteList', () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual(['Beta Depot'])
     expect(screen.getByText(/All commodities delivered/)).toBeTruthy()
     expect(screen.getByText('COMPLETE')).toBeTruthy()
+  })
+
+  it('hides delivered commodities on a station when Incomplete is chosen', () => {
+    const delivered = commodity({
+      name: 'steel',
+      name_localised: 'Steel',
+      provided_amount: 100,
+      remaining_amount: 0,
+      status: CommodityStatus.COMPLETED,
+    })
+    const outstanding = commodity({ name: 'titanium', name_localised: 'Titanium' })
+    setSystem(
+      systemWith([
+        site({ market_id: 1, station_name: 'Alpha Depot', commodities: [delivered, outstanding] }),
+        site({ market_id: 3, station_name: 'Gamma Depot', commodities: [delivered, outstanding] }),
+      ]),
+    )
+    render(<SiteList viewMode="stations" />)
+
+    // All is the default, so nothing changes for anyone who never touches it.
+    expect(screen.getByText(/Steel/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Incomplete' }))
+    expect(screen.queryByText(/Steel/)).toBeNull()
+    expect(screen.getByText('Titanium')).toBeTruthy()
+
+    // The choice holds when the commander moves to the next station.
+    fireEvent.click(screen.getByRole('tab', { name: 'Gamma Depot' }))
+    expect(screen.queryByText(/Steel/)).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByText(/Steel/)).toBeTruthy()
+  })
+
+  it('says so when Incomplete leaves a station with nothing to show', () => {
+    setSystem(
+      systemWith([
+        site({
+          commodities: [
+            commodity({ remaining_amount: 0, status: CommodityStatus.COMPLETED }),
+          ],
+        }),
+      ]),
+    )
+    render(<SiteList viewMode="stations" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Incomplete' }))
+    expect(screen.getByText('Every commodity here has been delivered.')).toBeTruthy()
+  })
+
+  it('offers no commodity filter on a completed station', () => {
+    setSystem(systemWith([completedSite()]))
+    render(<SiteList viewMode="completed_stations" />)
+
+    expect(screen.queryByRole('button', { name: 'Incomplete' })).toBeNull()
   })
 
   it('awaits requirements rather than showing zero when a site has none', () => {

@@ -1,8 +1,23 @@
 import { useMemo, useState } from 'react';
-import { Box, Chip, Collapse, IconButton, LinearProgress, Paper, Typography } from '@mui/material';
+import {
+  Box,
+  Chip,
+  Collapse,
+  IconButton,
+  LinearProgress,
+  Paper,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
 import { CheckCircle, Construction, ExpandLess, ExpandMore } from '@mui/icons-material';
 import { Commodity, CommodityStatus, ConstructionSite } from '../../types/colonisation';
-import { displayedProgress, siteDeliveryProgress } from './siteAggregation';
+import {
+  CommodityFilter,
+  displayedProgress,
+  siteDeliveryProgress,
+  visibleCommodities,
+} from './siteAggregation';
 
 /** The amber used for the inline "Need N more" note, outside the MUI palette. */
 const NEEDED_COLOUR = '#FF9800';
@@ -77,18 +92,37 @@ const CommodityRow = ({ commodity }: { commodity: Commodity }) => {
   );
 };
 
+interface SiteCardProps {
+  site: ConstructionSite;
+  /** Which commodities to list; ignored on a complete site, where all are delivered. */
+  commodityFilter?: CommodityFilter;
+  onCommodityFilterChange?: (filter: CommodityFilter) => void;
+}
+
 /**
  * One construction site, with its delivery progress and what it still wants.
  *
  * The percentage shown is derived from commodity totals rather than from the
- * journal's ConstructionProgress field; see siteAggregation for why.
+ * journal's ConstructionProgress field; see siteAggregation for why. The
+ * All / Incomplete choice is owned by the caller, so it survives a move to
+ * another station's tab, which mounts a fresh card.
  */
-export const SiteCard = ({ site }: { site: ConstructionSite }) => {
+export const SiteCard = ({
+  site,
+  commodityFilter = 'all',
+  onCommodityFilterChange,
+}: SiteCardProps) => {
   const isComplete = site.construction_complete;
   const [expanded, setExpanded] = useState(true);
 
   const { totalRequired, totalProvided, deliveryProgressPercentage, hasRequirements } =
     useMemo(() => siteDeliveryProgress(site), [site]);
+
+  const canFilter = !isComplete && onCommodityFilterChange !== undefined;
+  const shownCommodities = visibleCommodities(
+    site.commodities,
+    canFilter ? commodityFilter : 'all',
+  );
 
   const progress = displayedProgress(isComplete, deliveryProgressPercentage);
   const statusColor = isComplete ? 'success.main' : 'info.main';
@@ -172,12 +206,41 @@ export const SiteCard = ({ site }: { site: ConstructionSite }) => {
         {/* Commodities */}
         {site.commodities.length > 0 && (
           <Box>
-            <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
-              Commodities Required:
-            </Typography>
-            {site.commodities.map((commodity, index) => (
-              <CommodityRow key={index} commodity={commodity} />
-            ))}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                mt: 2,
+                mb: 1,
+              }}
+            >
+              <Typography variant="subtitle2">Commodities Required:</Typography>
+              {canFilter && (
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={commodityFilter}
+                  onChange={(_, value: CommodityFilter | null) => {
+                    // Clicking the chosen button again answers null; keep the choice.
+                    if (value) onCommodityFilterChange(value);
+                  }}
+                  aria-label="Which commodities to show"
+                >
+                  <ToggleButton value="all">All</ToggleButton>
+                  <ToggleButton value="incomplete">Incomplete</ToggleButton>
+                </ToggleButtonGroup>
+              )}
+            </Box>
+            {shownCommodities.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                Every commodity here has been delivered.
+              </Typography>
+            ) : (
+              shownCommodities.map((commodity) => (
+                <CommodityRow key={commodity.name} commodity={commodity} />
+              ))
+            )}
           </Box>
         )}
 

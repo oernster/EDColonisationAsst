@@ -317,6 +317,8 @@ Key fields for a shard:
 - `sites_requiring`: which depots need this commodity
 - `progress_percentage`: overall progress towards the total requirement
 
+The list arrives most needed first, so its order changes as deliveries land. The EDCA web UI re-sorts it by `commodity_name_localised` so that rows stay where the commander last saw them; a shard that wants the same steadiness should sort it the same way.
+
 **Typical usage in a shard**
 
 - For the **current system**:
@@ -390,6 +392,36 @@ A value the journal did not carry is `null`, never zero, so a shard should say s
 - `carrier` is `null` when no carrier of the commander's is known; `carrier_stock`, `shortfall` and `surplus` are then `null` on every commodity. They are also `null` while `hold_read_at` is `null`, meaning the carrier's hold has never been read from its own market.
 - `ship` is `null` until a `Loadout` has been read; `trips_left` is `null` when the capacity is unknown or zero.
 - `tonnes_per_hour` and `projected_hours` are `null` with fewer than two contributions this session. `projected_hours` is hours of play, not a clock time.
+
+
+#### 2.4.2. The System's Architect
+
+**Method:** GET  
+**Path:** `/api/system/architect`  
+**Query Parameters:**
+
+- `name` (required, string): system name
+
+**Method:** PUT  
+**Path:** `/api/system/architect`
+
+**Purpose**
+
+The commander recorded as the system's architect. The journal names no architect, so this is typed in by the commander rather than read from the game; it is kept per user beside EDCA's other files and survives a rebuild of the colonisation data.
+
+**Response Example (both methods)**
+
+```json
+{
+  "system_name": "LHS 1234",
+  "architect": "Jameson"
+}
+```
+
+- `architect` is `null` when nothing has been recorded for the system.
+- A PUT takes the same shape as its body. Both names are trimmed; a blank or `null` architect clears the record; a name longer than 64 characters is refused with 422. A file EDCA cannot read or write answers 500 with a `detail` naming it.
+- A successful PUT bumps the long-poll sequence (section 3), so every open view refetches.
+- A PUT is a write, so a request carrying an `Origin` header must come from the EDCA page itself or from an origin listed in `cors_origins` (section 1).
 
 
 ### 2.5. Supporting Endpoints

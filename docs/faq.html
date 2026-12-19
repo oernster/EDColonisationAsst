@@ -60,7 +60,7 @@
       "name": "What does EDCA track?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Per-system colonisation construction sites and their aggregated commodity shopping lists, station state, plus your fleet carrier's hold, market orders, capacity, fuel and jump range, balances and crew. It also tracks where each carrier is, including a jump you have booked but not yet made."
+        "text": "Per-system colonisation construction sites and their aggregated commodity shopping lists, station state, plus your fleet carrier's hold, market orders, capacity, fuel and jump range, balances and crew. It also tracks where each carrier is, including a jump you have booked but not yet made. It sets the carrier's hold against what a system still needs, suggests the buy orders that would cover the shortfall, counts the trips left in your current ship and measures your delivery rate this session. It also shows each system's architect, which you record once because the journal never names one."
       }
     },
     {
@@ -100,7 +100,7 @@
       "name": "Does EDCA support squadron or multiplayer colonisation?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Elite Dangerous journals are local to each player, so EDCA tracks your own contributions only."
+        "text": "No. Elite Dangerous journals are local to each player, so EDCA tracks your own contributions only. It does let you record each system's architect, for a squadron where the commander hauling is not the one who claimed the system."
       }
     },
     {
@@ -116,7 +116,7 @@
       "name": "How do I update or uninstall EDCA?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "EDCA checks for a new version once each time it starts, from the tray, then prompts you when one is out, with a direct download for your platform (the installer on Windows, the Flatpak bundle on Linux) plus the choice to skip that version or decide later. You can also ask at any time with Check for Updates in the tray Help menu, which tells you the answer straight away. On Windows, run the installer over your existing installation and it upgrades in one pass, offering to close EDCA first if it is running; to remove it, use Apps and features, which clears the install folder, the shortcuts and the sign-in entry. On Linux, download the newer bundle and install it over the top; rebuilding from a newer checkout works too. To remove it, run flatpak uninstall --user uk.co.oernster.EDColonisationAsst, which leaves your database and your settings where they are. If you built it from a checkout, cleanup_flatpak.sh does the same and clears the build artefacts with it, purging your data only when you ask it to."
+        "text": "EDCA checks for a new version once each time it starts, from the tray, then prompts you when one is out, with a direct download for your platform (the installer on Windows, the Flatpak bundle on Linux) plus the choice to skip that version or decide later. You can also ask at any time with Check for Updates in the tray Help menu, which tells you the answer straight away. On Windows, run the installer over your existing installation and it upgrades in one pass, offering to close EDCA first if it is running; to remove it, use Apps and features, which clears the install folder, the shortcuts and the sign-in entry. On Linux, download the newer bundle and install it over the top; rebuilding from a newer checkout works too. To remove it, run flatpak uninstall --user uk.co.oernster.EDColonisationAsst, which leaves your database, your settings and your recorded architects where they are. If you built it from a checkout, cleanup_flatpak.sh does the same and clears the build artefacts with it, purging your data only when you ask it to."
       }
     }
   ]
@@ -163,7 +163,7 @@
         </div>
         <div class="card">
           <h3>What does EDCA track?</h3>
-          <p>Per-system colonisation construction sites and their aggregated commodity shopping lists, station state, plus your fleet carrier's hold, market orders, capacity, fuel and jump range, balances and crew. It also tracks where each carrier is, including a jump you have booked but not yet made. It sets the carrier's hold against what a system still needs, suggests the buy orders that would cover the shortfall, counts the trips left in your current ship and measures your delivery rate this session.</p>
+          <p>Per-system colonisation construction sites and their aggregated commodity shopping lists, station state, plus your fleet carrier's hold, market orders, capacity, fuel and jump range, balances and crew. It also tracks where each carrier is, including a jump you have booked but not yet made. It sets the carrier's hold against what a system still needs, suggests the buy orders that would cover the shortfall, counts the trips left in your current ship and measures your delivery rate this session. It also shows each system's architect, which you record once because the journal never names one.</p>
         </div>
         <div class="card">
           <h3>Can EDCA set my carrier's buy orders for me?</h3>
@@ -187,7 +187,7 @@
         </div>
         <div class="card">
           <h3>Does EDCA support squadron or multiplayer colonisation?</h3>
-          <p>No. Elite Dangerous journals are local to each player, so EDCA tracks your own contributions only.</p>
+          <p>No. Elite Dangerous journals are local to each player, so EDCA tracks your own contributions only. It does let you record each system's architect, for a squadron where the commander hauling is not the one who claimed the system.</p>
         </div>
         <div class="card">
           <h3>My antivirus flagged EDCA. What is going on?</h3>
@@ -195,7 +195,7 @@
         </div>
         <div class="card">
           <h3>How do I update or uninstall EDCA?</h3>
-          <p>EDCA checks for a new version once each time it starts, from the tray, then prompts you when one is out, with a direct download for your platform (the installer on Windows, the Flatpak bundle on Linux) plus the choice to skip that version or decide later. You can also ask at any time with Check for Updates in the tray Help menu, which tells you the answer straight away. On Windows, run the installer over your existing installation and it upgrades in one pass, offering to close EDCA first if it is running; to remove it, use Apps and features, which clears the install folder, the shortcuts and the sign-in entry. On Linux, download the newer bundle and install it over the top; rebuilding from a newer checkout works too. To remove it, run flatpak uninstall --user uk.co.oernster.EDColonisationAsst, which leaves your database and your settings where they are. If you built it from a checkout, cleanup_flatpak.sh does the same and clears the build artefacts with it, purging your data only when you ask it to.</p>
+          <p>EDCA checks for a new version once each time it starts, from the tray, then prompts you when one is out, with a direct download for your platform (the installer on Windows, the Flatpak bundle on Linux) plus the choice to skip that version or decide later. You can also ask at any time with Check for Updates in the tray Help menu, which tells you the answer straight away. On Windows, run the installer over your existing installation and it upgrades in one pass, offering to close EDCA first if it is running; to remove it, use Apps and features, which clears the install folder, the shortcuts and the sign-in entry. On Linux, download the newer bundle and install it over the top; rebuilding from a newer checkout works too. To remove it, run flatpak uninstall --user uk.co.oernster.EDColonisationAsst, which leaves your database, your settings and your recorded architects where they are. If you built it from a checkout, cleanup_flatpak.sh does the same and clears the build artefacts with it, purging your data only when you ask it to.</p>
         </div>
       </div>
     </section>

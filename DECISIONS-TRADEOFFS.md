@@ -13,8 +13,10 @@ holds what only looks like debt.
 
 ### The journals are the only source
 
-Everything EDCA shows is read from the journal files Elite Dangerous writes on
-the commander's own machine, plus the companion market export beside them.
+Everything EDCA shows about the game is read from the journal files Elite
+Dangerous writes on the commander's own machine, plus the companion market
+export beside them. The one fact the commander types in instead is each
+system's architect, because no journal event names it.
 
 - **Rather than:** a community database or a web service such as Inara.
 - **Gains:** no account, no key and no server; it works with the network
@@ -252,6 +254,38 @@ the old and new amounts delivered and required.
 - **Gains:** a stale or partial reading cannot undo progress already seen.
 - **Costs:** a genuine reduction would not be shown.
 
+### The shopping list stays in one order
+
+The page lists a system's commodities by name. Each in-progress station can
+show all its commodities or only those still incomplete; the choice holds
+across stations for as long as the page is open.
+
+- **Rather than:** most needed first, which moved rows every time a delivery
+  landed, so the commander lost their place mid-run; deleting delivered rows
+  outright.
+- **Gains:** a row stays where the commander last saw it; a busy station can
+  be cut down to what is left without losing the full picture.
+- **Costs:** the most needed commodity is no longer at the top; the station
+  choice is not remembered after the page is reloaded.
+
+### The system's architect is typed in, once per system
+
+The journal names no architect, so the commander records one per system. When
+nothing is recorded, one click records the commander who is playing. The names
+live in a small file of their own in the per-user folder, never in the
+colonisation database.
+
+- **Rather than:** a single "I am the architect" switch beside the commander's
+  name, which cannot express a multi-commander setup where the commander
+  hauling is not the one who claimed the system; keeping the names in the
+  database, which is deleted and rebuilt on every schema change.
+- **Gains:** each system says who claimed it, whoever is playing; a rebuild of
+  the colonisation data leaves the names alone. A file that cannot be read is
+  never saved over.
+- **Costs:** the only colonisation fact the journals cannot rebuild; a name is
+  keyed by the system's name, so a renamed system does not carry its
+  architect across.
+
 ## Fleet carriers
 
 ### The hold is anchored on the market export
@@ -413,9 +447,10 @@ commodities were seen for sale; counting the cargo already in the ship.
 
 - **Rather than:** building them now. The prices exist only for the last
   market opened, so the record could never be rebuilt from the journals and
-  would be the first data EDCA could not derive; the ship's cargo inventory
-  has not been measured.
-- **Gains:** everything EDCA holds can still be rebuilt from the journals.
+  would be a growing store EDCA could never rebuild; the ship's cargo
+  inventory has not been measured.
+- **Gains:** apart from the architect names the commander types in,
+  everything EDCA holds can still be rebuilt from the journals.
 - **Costs:** the commander remembers where to buy; cargo in the hold is not
   netted off the need.
 

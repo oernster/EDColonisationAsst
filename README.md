@@ -34,6 +34,11 @@ Replaces manual tracking with automatic, journal-driven state.
   shortly before a booked carrier jump departs (five minutes by default). Each
   kind can be turned off in Settings, with an optional tone that is off until
   you turn it on; nothing already true when the page opens raises one
+- Keeps the system's shopping list in name order so that a delivery never
+  moves a row; each station can also show only the commodities it still needs
+- Records who each system's architect is. The journal never says, so you
+  type it in once per system (or mark yourself in one click); it is shown
+  under the system name with a marker when it is you
 - Copies the shopping list to the clipboard or saves it as a CSV file
 - Updates automatically as you play
 - Tells you when a newer release exists. EDCA checks automatically once per
@@ -164,12 +169,13 @@ distribution outside them, are described in
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
 `./cleanup_flatpak.sh` removes everything the build produced and uninstalls the
-app; pass `--purge-data` to delete your colonisation database and settings too,
-which it will not do otherwise.
+app; pass `--purge-data` to delete your colonisation database, settings and
+recorded architects too, which it will not do otherwise.
 
 EDCA's own files live under `~/.var/app/uk.co.oernster.EDColonisationAsst`
 rather than inside the installed application, so an upgrade leaves your
-database and your journal-directory setting where they are.
+database, your journal-directory setting and your recorded architects where
+they are.
 
 The sandbox is granted four things:
 

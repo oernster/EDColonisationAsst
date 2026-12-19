@@ -638,7 +638,12 @@ It is one script rather than one per distribution. The package manager is detect
   [`test/setup.ts`](frontend/src/test/setup.ts:1) as the shared setup:
 
   - [`App.test.tsx`](frontend/src/App.test.tsx:1): layout, tabs and API wiring.
-  - [`SiteList.test.tsx`](frontend/src/components/SiteList/SiteList.test.tsx:1)
+  - [`SiteList.test.tsx`](frontend/src/components/SiteList/SiteList.test.tsx:1):
+    the shopping list's order holding across a delivery and the All /
+    Incomplete choice surviving a change of station tab.
+  - [`SystemArchitectField.test.tsx`](frontend/src/components/SiteList/SystemArchitectField.test.tsx:1):
+    recording, editing and clearing the architect, the "you" marker and a
+    failed save.
   - [`FleetCarriersPanel.test.tsx`](frontend/src/components/FleetCarriers/FleetCarriersPanel.test.tsx:1)
     and [`CarrierStatusSection.test.tsx`](frontend/src/components/FleetCarriers/CarrierStatusSection.test.tsx:1)
   - [`carrierTransit.test.ts`](frontend/src/components/FleetCarriers/carrierTransit.test.ts:1):

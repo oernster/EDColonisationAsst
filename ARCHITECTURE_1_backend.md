@@ -642,7 +642,8 @@ Key colonisation endpoints:
   architect clears the record; a name over `ARCHITECT_NAME_MAX_LENGTH` is
   refused with 422. It is kept in `system-architects.json` beside the update
   state, never in the colonisation database: that database is derived and is
-  deleted on a schema change, while a typed name can be rebuilt from nothing.
+  deleted on a schema change, while a typed name cannot be rebuilt from the
+  journals at all.
   A file that exists but cannot be read is never saved over; the save answers
   500 naming the file instead. A save bumps the change bus so other open
   windows refetch.

@@ -92,6 +92,8 @@ That document focuses on:
   and nothing stored: each commodity's remaining need in a system against the
   carrier's stock, the current ship's cargo capacity and the session's
   contributions.
+- Each system's architect, the one colonisation fact the commander types in,
+  kept in a per-user file rather than the derived database.
 - Data aggregation and the dormant Inara integration (no request is made).
 - Backend REST APIs and AJAX long-poll live updates.
 - Startup progress reported on the health endpoint, so the splash can say how
@@ -107,11 +109,11 @@ That document focuses on:
 
 - React/TypeScript frontend:
   - Component structure (SystemSelector, the SiteList family with its
-    LogisticsPanel, the FleetCarriers family, AlertBanners, SettingsPage with
+    LogisticsPanel and SystemArchitectField, the FleetCarriers family, AlertBanners, SettingsPage with
     AlertSettings, AboutPanel).
   - Stores (`colonisationStore`, `carrierStore`, `logisticsStore`).
   - Hooks for live updates, keep-awake, theme, backend metadata, the system's
-    logistics and alerts.
+    logistics, its recorded architect and alerts.
   - How the UI uses `/api/*` and AJAX long-polling at `/api/changes/longpoll`.
 - Fleet Carriers UI:
   - Carrier header, services and a transit chip when a jump is booked.

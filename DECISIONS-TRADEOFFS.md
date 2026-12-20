@@ -580,8 +580,9 @@ data folder on Windows, the XDG data folder elsewhere.
 ### The application ships unfrozen
 
 The installed Windows runtime is an ordinary Python interpreter with the
-dependencies and EDCA beside it as readable source. Qt modules EDCA does not
-use are removed from it.
+dependencies and EDCA beside it as readable source. It carries only what EDCA
+loads: the dependencies it imports plus the handful of Qt files measured to
+load while the tray and its dialogs run.
 
 - **Rather than:** a Nuitka-compiled executable. Malwarebytes quarantined the
   compiled runtime on sight wherever it sat; a rebuild with a newer Nuitka
@@ -589,9 +590,12 @@ use are removed from it.
   clean across 6,399 files. Pinning the compiled build's unpacking folder was
   tried first and did not solve it.
 - **Gains:** nothing for a heuristic scanner to object to; anyone can read
-  what runs. Removing the unused Qt modules saved a measured 471 MB.
-- **Costs:** the source ships as written; the install holds thousands of
-  files rather than one.
+  what runs. Shipping only what loads keeps the install to a measured 83 MB
+  and the archive inside the setup program to 30 MB.
+- **Costs:** the source ships as written; the install holds over a thousand
+  files rather than one. The Qt it keeps is a list: a Qt feature EDCA starts
+  using later has to be added to it; otherwise the installed build will not
+  find it.
 
 ### The setup program is compiled and dependency-light
 

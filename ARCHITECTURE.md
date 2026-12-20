@@ -239,7 +239,7 @@ subpackage, have installed the installer's own sources.
 The application is not in that payload. It travels as
 `installer/runtime/edca-runtime.zip`, embedded separately, because Nuitka
 strips executables and `.py` files out of an included data directory and an
-unfrozen EDCA is several thousand of both. On install the archive is extracted
+unfrozen EDCA is over a thousand of them. On install the archive is extracted
 into the install directory, every member resolved against the target first so
 an entry that would climb out of it is refused rather than followed.
 

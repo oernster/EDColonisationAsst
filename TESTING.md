@@ -142,7 +142,7 @@ that:
 
 A fourth fixture, `bundle`, builds on `staged_payload`: it stages the small
 payload the setup program reads plus a runtime archive holding a handful of
-named entries, standing in for the real 95 MB one. `stage_runtime_archive` in
+named entries, standing in for the real 30 MB one. `stage_runtime_archive` in
 `fakes.py` writes that archive, so the suites that need one do not each build
 their own.
 

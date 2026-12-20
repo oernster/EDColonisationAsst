@@ -70,6 +70,17 @@ UNLINK_RETRY_ATTEMPTS = 20
 UNLINK_RETRY_DELAY_S = 0.15
 BYTES_PER_MB = 1024 * 1024
 
+# Qt the setup program never uses, kept out of its onefile. Families are
+# Nuitka's plugin groups; the DLL patterns name single files by their target
+# path, as Nuitka matches them.
+INSTALLER_SKIP_QT_PLUGIN_FAMILIES = ("tls", "iconengines")
+INSTALLER_SKIP_QT_DLLS = (
+    "PySide6/qt-plugins/imageformats/qpdf.*",
+    "PySide6/qt-plugins/imageformats/qsvg.*",
+    "qt6pdf.*",
+    "qt6svg.*",
+)
+
 # Loose project-root files staged into the payload, if present.
 PAYLOAD_FILES = (
     "EDColonisationAsst.ico",
@@ -244,6 +255,13 @@ def build_installer() -> None:
         "--onefile",
         "--assume-yes-for-downloads",
         "--enable-plugin=pyside6",
+        # The setup program imports QtCore, QtGui and QtWidgets and reads only
+        # .ico and .png images. Nuitka's default plugin set adds the TLS
+        # backends (and QtNetwork with them) and the SVG icon engine, while
+        # its image readers bring Qt6Pdf and Qt6Svg in for PDF and SVG files
+        # setup never opens.
+        f"--noinclude-qt-plugins={','.join(INSTALLER_SKIP_QT_PLUGIN_FAMILIES)}",
+        *(f"--noinclude-dlls={pattern}" for pattern in INSTALLER_SKIP_QT_DLLS),
         f"--jobs={cpu_count}",
         "--windows-console-mode=disable",
         f"--output-dir={BUILD_DIR}",

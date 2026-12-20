@@ -56,9 +56,10 @@
 
         <div class="card">
           <div class="ver-tag">v4.1.1</div>
-          <h3>Launch when finished works again</h3>
+          <h3>A smaller install that launches when finished</h3>
           <ul>
             <li>Ticking "Launch when finished" closed the setup program without EDCA ever appearing: it started the installed Python without the script that runs EDCA. It now starts EDCA exactly as the shortcuts do</li>
+            <li>A much smaller install: EDCA now ships only what it loads, taking the application from 270 MB to 83 MB on disk. The parts of Qt it never used, four unused Python packages and a folder of build machine tools are gone</li>
             <li>The tray's Help then About now credits Starlette, the ASGI toolkit FastAPI is built on, under its BSD-3-Clause licence</li>
             <li>Nuitka is credited for what it does now, compiling the setup program, rather than for packaging the application, which ships as readable Python</li>
             <li>The completed stations picture on this site has been retaken</li>

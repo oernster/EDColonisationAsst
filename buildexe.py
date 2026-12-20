@@ -54,67 +54,74 @@ BYTES_PER_MB = 1024 * 1024
 
 # Parts of the interpreter an installed EDCA never uses. The test suite and the
 # Tk stack are the bulk of them; shipping a compiler's worth of test data to
-# every commander helps nobody.
+# every commander helps nobody. The package installer and virtual environment
+# support go too: an installed EDCA never installs anything.
 INTERPRETER_SKIP_DIRS = (
     "test",
     "tests",
     "idlelib",
     "tkinter",
     "turtledemo",
+    "ensurepip",
+    "venv",
+    "pydoc_data",
     "Doc",
     "site-packages",
     "__pycache__",
 )
-INTERPRETER_SKIP_TOP = ("tcl", "Tools")
-
-# Build-only requirements. Nuitka compiled the old runtime and is imported by
-# nothing at run time.
-BUILD_ONLY_REQUIREMENTS = ("nuitka",)
-
-# Qt modules EDCA does not use. The tray, the splash and three dialogs need
-# Core, Gui and Widgets; everything else is weight a commander downloads once
-# and never runs.
-QT_SKIP_PREFIXES = (
-    "Qt6WebEngine",
-    "Qt6WebView",
-    "Qt6Quick",
-    "Qt6Qml",
-    "Qt63D",
-    "Qt6Charts",
-    "Qt6DataVisualization",
-    "Qt6Multimedia",
-    "Qt6Designer",
-    "Qt6Pdf",
-    "Qt6Bluetooth",
-    "Qt6Nfc",
-    "Qt6SerialPort",
-    "Qt6Sql",
-    "Qt6Test",
-    "Qt6Help",
-    "Qt6Location",
-    "Qt6Positioning",
-    "Qt6Sensors",
-    "Qt6RemoteObjects",
-    "Qt6Scxml",
-    "Qt6SpatialAudio",
-    "Qt6TextToSpeech",
-)
-QT_SKIP_DIRS = (
-    "examples",
-    "glue",
+# Scripts is the developer's own: every command line tool installed into the
+# base interpreter lives there, so copying it shipped those tools to every
+# install. include and libs are for compiling extensions; share holds manual
+# pages. LICENSE.txt is not here: the interpreter's licence travels with it.
+INTERPRETER_SKIP_TOP = (
+    "tcl",
+    "Tools",
+    "Scripts",
     "include",
-    "typesystems",
-    "translations",
-    "qml",
-    "resources",
-    "scripts",
-    "support",
-    "assistant",
-    "designer",
-    "linguist",
-    "lupdate",
-    "lrelease",
+    "libs",
+    "share",
+    "NEWS.txt",
 )
+# Extension modules in DLLs that nothing in EDCA imports: CPython's own test
+# modules and the Tk stack, whose Python half is already left out above.
+INTERPRETER_DLLS_DIR = "DLLs"
+INTERPRETER_SKIP_DLL_PREFIXES = (
+    "_test",
+    "_ctypes_test",
+    "_tkinter",
+    "tcl",
+    "tk",
+)
+
+# pip writes a console launcher for every installed project here. Nothing in an
+# installed EDCA runs one.
+PIP_SCRIPTS_DIR = "bin"
+
+# The only Qt EDCA loads, measured by listing the modules Windows had mapped
+# after the tray, its menus, the splash, every dialog and the icons were
+# exercised: Core, Gui and Widgets with their bindings, the C++ runtime they
+# need, the Windows platform plugin, the icon reader and the Windows style.
+# Everything else in the wheel is removed rather than listed, so a new Qt
+# release cannot add weight here unnoticed. PNG reading is built into QtGui.
+QT_KEEP_BINARIES = (
+    "Qt6Core",
+    "Qt6Gui",
+    "Qt6Widgets",
+    "QtCore",
+    "QtGui",
+    "QtWidgets",
+    "pyside6.abi3",
+    "MSVCP140_1",
+    "MSVCP140_2",
+)
+QT_BINARY_SUFFIXES = (".dll", ".pyd", ".exe")
+QT_PLUGINS_DIR = "plugins"
+QT_KEEP_PLUGINS = (
+    "platforms/qwindows.dll",
+    "imageformats/qico.dll",
+    "styles/qmodernwindowsstyle.dll",
+)
+QT_STUB_SUFFIX = ".pyi"
 
 APP_SOURCE_DIRS = (
     ("backend/src", "backend/src"),
@@ -222,24 +229,27 @@ def _copy_interpreter(target: Path) -> None:
         skipped = {name for name in names if name in INTERPRETER_SKIP_DIRS}
         if Path(directory) == source:
             skipped |= {name for name in names if name in INTERPRETER_SKIP_TOP}
+        if Path(directory) == source / INTERPRETER_DLLS_DIR:
+            skipped |= {
+                name for name in names if name.startswith(INTERPRETER_SKIP_DLL_PREFIXES)
+            }
         return skipped
 
     shutil.copytree(source, target, ignore=ignore, dirs_exist_ok=True)
 
 
 def _runtime_requirements() -> list[str]:
-    """Return the requirement lines an installed EDCA actually needs."""
+    """Return the requirement lines an installed EDCA needs.
+
+    The file holds runtime requirements only; build tools such as Nuitka live
+    in requirements-dev.txt, so nothing here needs filtering out.
+    """
     lines = REQUIREMENTS_FILE.read_text(encoding="utf-8").splitlines()
-    wanted: list[str] = []
-    for line in lines:
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        name = stripped.split("=")[0].split(">")[0].split("<")[0].split("[")[0]
-        if name.strip().lower() in BUILD_ONLY_REQUIREMENTS:
-            continue
-        wanted.append(stripped)
-    return wanted
+    return [
+        line.strip()
+        for line in lines
+        if line.strip() and not line.strip().startswith("#")
+    ]
 
 
 def _install_dependencies(target: Path) -> None:
@@ -275,29 +285,59 @@ def _install_dependencies(target: Path) -> None:
         )
 
 
+def _remove(path: Path) -> int:
+    """Delete a file or a directory tree. Returns the bytes it held."""
+    if path.is_dir():
+        size = _directory_bytes(path)
+        shutil.rmtree(path)
+        return size
+    size = path.stat().st_size
+    path.unlink()
+    return size
+
+
+def _qt_unwanted(path: Path) -> bool:
+    """Whether a top-level entry of the PySide6 package is left out."""
+    if path.is_dir():
+        return path.name != QT_PLUGINS_DIR
+    if path.suffix in QT_BINARY_SUFFIXES:
+        return path.stem not in QT_KEEP_BINARIES
+    return path.suffix == QT_STUB_SUFFIX
+
+
 def _prune_qt(target: Path) -> int:
-    """Remove the Qt modules EDCA does not use. Returns megabytes saved."""
+    """Keep only the Qt EDCA loads. Returns megabytes saved.
+
+    Every directory of the wheel goes except the plugins, which are cut down to
+    the three EDCA loads; every binary goes unless it is named in
+    QT_KEEP_BINARIES; the type stubs go. The package's own Python files stay.
+    """
     pyside = target / "Lib" / "site-packages" / "PySide6"
     if not pyside.is_dir():
         return 0
 
-    removed = 0
-    for path in list(pyside.iterdir()):
-        if path.is_dir() and path.name in QT_SKIP_DIRS:
-            removed += _directory_bytes(path)
-            shutil.rmtree(path, ignore_errors=True)
+    removed = sum(
+        _remove(path) for path in list(pyside.iterdir()) if _qt_unwanted(path)
+    )
+
+    plugins = pyside / QT_PLUGINS_DIR
+    keep = {plugins / name for name in QT_KEEP_PLUGINS}
+    for family in list(plugins.iterdir()):
+        if not any(kept.parent == family for kept in keep):
+            removed += _remove(family)
             continue
-        if path.is_file() and path.name.startswith(QT_SKIP_PREFIXES):
-            removed += path.stat().st_size
-            path.unlink(missing_ok=True)
-            continue
-        # The Python bindings for a module that has gone are dead weight too.
-        if path.is_file() and path.suffix == ".pyd":
-            module = "Qt6" + path.stem.removeprefix("Qt")
-            if module.startswith(QT_SKIP_PREFIXES):
-                removed += path.stat().st_size
-                path.unlink(missing_ok=True)
+        for path in list(family.iterdir()):
+            if path not in keep:
+                removed += _remove(path)
     return removed // BYTES_PER_MB
+
+
+def _prune_pip_scripts(target: Path) -> int:
+    """Remove pip's console launchers. Returns megabytes saved."""
+    scripts = target / "Lib" / "site-packages" / PIP_SCRIPTS_DIR
+    if not scripts.is_dir():
+        return 0
+    return _remove(scripts) // BYTES_PER_MB
 
 
 def _directory_bytes(path: Path) -> int:
@@ -387,6 +427,8 @@ def build_runtime() -> None:
     _install_dependencies(RUNTIME_DIR)
     saved = _prune_qt(RUNTIME_DIR)
     print(f"[buildexe] Pruned unused Qt modules, saving {saved} MB")
+    saved = _prune_pip_scripts(RUNTIME_DIR)
+    print(f"[buildexe] Removed pip's console launchers, saving {saved} MB")
     exe = _name_the_executable(RUNTIME_DIR)
     print(f"[buildexe] Application executable: {exe.name}")
     _copy_application(RUNTIME_DIR)

@@ -64,13 +64,20 @@ still compiled with Nuitka; only the application stopped being.
 - Refreshes `BUILD_ID` (UTC timestamp plus short git SHA) so installed builds
   can be identified via `/api/health`.
 - Copies the base interpreter, skipping the parts an installed EDCA never uses
-  (the test suite, IDLE, the Tk stack, the bundled documentation).
-- Installs `backend/requirements.txt` into that interpreter, minus the
-  build-only requirements: Nuitka compiled the old runtime and is imported by
-  nothing at run time.
-- Prunes the Qt modules EDCA does not use. The tray, the splash and three
-  dialogs need Core, Gui and Widgets; the rest is weight a commander downloads
-  once and never runs. Measured saving: 471 MB.
+  (the test suite, IDLE, the Tk stack, pip's bootstrap, virtual environment
+  support, the bundled documentation, the headers and import libraries for
+  compiling extensions). The base interpreter's `Scripts` folder is skipped
+  too: it holds whatever command line tools the developer has installed.
+- Installs `backend/requirements.txt` into that interpreter. It names only what
+  EDCA imports at run time: Qt is `pyside6-essentials` rather than the whole of
+  PySide6; uvicorn comes without its optional speed-ups and WebSocket support,
+  since EDCA serves plain HTTP. The build tools live in `requirements-dev.txt`.
+- Keeps only the Qt EDCA loads: Core, Gui and Widgets with their bindings, the
+  Windows platform plugin, the icon reader and the Windows style. The list was
+  measured by recording every module Windows mapped while the tray, its menus,
+  the splash, every dialog and the icons were exercised; everything else in the
+  wheel is removed rather than listed.
+- Removes the console launchers pip writes for each installed project.
 - Copies `pythonw.exe` to `EDColonisationAsst.exe`, so the taskbar and the tray
   carry the application's own name rather than the interpreter's.
 - Stages the application beside it: `backend/src`, the built `frontend/dist`,
@@ -78,11 +85,11 @@ still compiled with Nuitka; only the application stopped being.
   [edca_launch.py](edca_launch.py).
 - Writes `dist-runtime/edca-runtime.zip`.
 
-The archive comes to about 95 MB.
+The staged tree comes to about 83 MB and the archive to about 30 MB.
 
 The tree travels as an archive rather than as loose files because Nuitka strips
 executables and `.py` files out of an included data directory; an unfrozen
-EDCA is several thousand of exactly those two kinds.
+EDCA is over a thousand of exactly those two kinds.
 
 Output: `dist-runtime/edca-runtime.zip`
 
@@ -292,13 +299,10 @@ because that is where the commander's database lives.
 ### Why the requirements file is its own
 
 [backend/requirements-flatpak.txt](backend/requirements-flatpak.txt) mirrors
-`backend/requirements.txt` with two differences, both forced rather than chosen:
-
-- Nuitka and shiboken6 are absent. Nuitka builds the Windows setup program and
-  is never imported at runtime; shiboken6 arrives with PySide6.
-- PyYAML is 6.0.3 rather than 6.0.1. The runtime ships Python 3.13 and 6.0.1
-  published no wheel for it, not even a pure-Python one, so the offline download
-  fails outright rather than falling back.
+`backend/requirements.txt` with one difference, forced rather than chosen:
+PyYAML is 6.0.3 rather than 6.0.1. The runtime ships Python 3.13 and 6.0.1
+published no wheel for it, not even a pure-Python one, so the offline download
+fails outright rather than falling back.
 
 ### What the sandbox is granted
 

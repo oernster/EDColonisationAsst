@@ -259,8 +259,13 @@ def build_installer() -> None:
         # .ico and .png images. Nuitka's default plugin set adds the TLS
         # backends (and QtNetwork with them) and the SVG icon engine, while
         # its image readers bring Qt6Pdf and Qt6Svg in for PDF and SVG files
-        # setup never opens.
-        f"--noinclude-qt-plugins={','.join(INSTALLER_SKIP_QT_PLUGIN_FAMILIES)}",
+        # setup never opens. One flag per family: Nuitka splits the include
+        # option on commas but not this one, so "tls,iconengines" named a
+        # family that does not exist and removed nothing.
+        *(
+            f"--noinclude-qt-plugins={family}"
+            for family in INSTALLER_SKIP_QT_PLUGIN_FAMILIES
+        ),
         *(f"--noinclude-dlls={pattern}" for pattern in INSTALLER_SKIP_QT_DLLS),
         f"--jobs={cpu_count}",
         "--windows-console-mode=disable",

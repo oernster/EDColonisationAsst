@@ -1,4 +1,4 @@
-"""Detecting and closing the running application, and writing its shortcuts.
+"""Detecting, closing and launching the application; writing its shortcuts.
 
 Every external command is observed through the recording runner, so no test ends
 a real process or writes a real shortcut. British spelling is used in comments.
@@ -12,7 +12,12 @@ from pathlib import Path
 import pytest
 from fakes import FakeRunner, idle_result, running_result
 
-from installer.constants import APP_SHORT_NAME, ENV_APPDATA, EXE_NAME
+from installer.constants import (
+    APP_SHORT_NAME,
+    ENV_APPDATA,
+    EXE_NAME,
+    LAUNCH_SCRIPT_NAME,
+)
 from installer.ops.errors import AppStillRunningError
 from installer.ops.running_app import (
     CLOSE_POLL_ATTEMPTS,
@@ -132,22 +137,45 @@ def test_close_running_app_accepts_a_process_that_goes_on_the_final_check() -> N
     close_running_app(runner, sleep=sleeper)
 
 
-def test_launch_starts_the_app_detached_in_its_own_directory(tmp_path: Path) -> None:
-    runner = FakeRunner()
-    exe = tmp_path / EXE_NAME
+def _installed_app(install_dir: Path) -> Path:
+    """Stage the interpreter and its launch script; return the interpreter."""
+    exe = install_dir / EXE_NAME
     exe.touch()
+    (install_dir / LAUNCH_SCRIPT_NAME).touch()
+    return exe
+
+
+def test_launch_starts_the_app_detached_in_its_own_directory(tmp_path: Path) -> None:
+    """The interpreter is given the launch script, exactly as a shortcut gives it.
+
+    Started on its own, the renamed pythonw.exe sat idle and EDCA never came up,
+    while the start itself succeeded and the setup program closed.
+    """
+    runner = FakeRunner()
+    exe = _installed_app(tmp_path)
 
     assert launch(exe, runner) is True
-    assert runner.detached == [([str(exe)], str(tmp_path))]
+    assert runner.detached == [
+        ([str(exe), str(tmp_path / LAUNCH_SCRIPT_NAME)], str(tmp_path))
+    ]
 
 
 def test_launch_reports_a_start_the_system_refused(tmp_path: Path) -> None:
     """A launch that never happened must be distinguishable from one that did."""
     runner = FakeRunner(detached_starts=False)
+    exe = _installed_app(tmp_path)
+
+    assert launch(exe, runner) is False
+
+
+def test_launch_refuses_an_install_with_no_launch_script(tmp_path: Path) -> None:
+    """Without its script the interpreter would start and do nothing at all."""
+    runner = FakeRunner()
     exe = tmp_path / EXE_NAME
     exe.touch()
 
     assert launch(exe, runner) is False
+    assert runner.detached == []
 
 
 def test_launch_reports_a_missing_executable_without_trying(tmp_path: Path) -> None:

@@ -22,6 +22,7 @@ from pathlib import Path
 from installer.constants import APP_DISPLAY_NAME, EXE_NAME
 from installer.ops.commands import CommandRunner, default_runner
 from installer.ops.errors import AppStillRunningError
+from installer.ops.paths import launch_script
 
 _TASKLIST = "tasklist"
 _TASKLIST_FILTER = "/fi"
@@ -137,8 +138,15 @@ def launch(exe_path: Path, runner: CommandRunner | None = None) -> bool:
     Returns whether it started. It used to return nothing whether or not the
     application appeared, so the setup program closed itself on a launch that
     never happened and left the user with no application and no explanation.
+
+    The executable is a renamed pythonw.exe, so it is given the launch script
+    exactly as the shortcuts give it. Started on its own it was an idle
+    interpreter that never exited: the start succeeded, the setup program
+    closed and EDCA never appeared. A missing script is refused for the same
+    reason a missing executable is.
     """
-    if not exe_path.exists():
+    script = launch_script(exe_path)
+    if not (exe_path.exists() and script.exists()):
         return False
     active = runner or default_runner()
-    return active.start_detached([str(exe_path)], cwd=str(exe_path.parent))
+    return active.start_detached([str(exe_path), str(script)], cwd=str(exe_path.parent))

@@ -11,13 +11,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from installer.constants import LAUNCH_SCRIPT_NAME
 from installer.ops.commands import (
     CommandRunner,
     default_runner,
     powershell_command,
 )
-from installer.ops.paths import desktop_link, start_menu_link
+from installer.ops.paths import desktop_link, launch_script, start_menu_link
 from installer.ops.payload import installed_icon
 
 SHORTCUT_TIMEOUT_S = 15.0
@@ -49,7 +48,7 @@ def launch_arguments(exe_path: Path) -> str:
     compiled executable, so the shortcut has to name the script. It is quoted
     because an install directory may contain a space.
     """
-    return f'"{exe_path.parent / LAUNCH_SCRIPT_NAME}"'
+    return f'"{launch_script(exe_path)}"'
 
 
 def shortcut_script(exe_path: Path, link: Path, icon: Path | None) -> str:

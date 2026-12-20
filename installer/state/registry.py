@@ -23,13 +23,13 @@ from installer.constants import (
     APP_DISPLAY_NAME,
     APP_PUBLISHER,
     APP_URL,
-    LAUNCH_SCRIPT_NAME,
     NO_BROWSER_FLAG,
     RUN_SUBKEY,
     RUN_VALUE,
     UNINSTALL_FLAG,
     UNINSTALL_KEY,
 )
+from installer.ops.paths import launch_script
 
 DISPLAY_NAME = "DisplayName"
 DISPLAY_VERSION = "DisplayVersion"
@@ -147,8 +147,7 @@ def autostart_command(exe_path: Path) -> str:
     the install directory, which is exactly why the script is given by its full
     path rather than as a module.
     """
-    script = exe_path.parent / LAUNCH_SCRIPT_NAME
-    return f'"{exe_path}" "{script}" {NO_BROWSER_FLAG}'
+    return f'"{exe_path}" "{launch_script(exe_path)}" {NO_BROWSER_FLAG}'
 
 
 def set_autostart(

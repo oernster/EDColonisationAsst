@@ -25,6 +25,7 @@ from installer.constants import (
     ENV_USERPROFILE,
     EXE_NAME,
     EXE_SUFFIX,
+    LAUNCH_SCRIPT_NAME,
     LINUX_SHARE_SUBPATH,
     MAC_APPS_DIR_NAME,
     MACOS_PLATFORM,
@@ -83,6 +84,17 @@ def installed_exe(install_dir: Path) -> Path:
     return install_dir / EXE_NAME
 
 
+def launch_script(exe_path: Path) -> Path:
+    """Return the script the installed interpreter must be given to start EDCA.
+
+    An installed EDCA is a renamed pythonw.exe beside readable sources, so the
+    executable on its own starts an idle interpreter and nothing else. Every
+    way of starting the application (the launch when finished, the shortcuts
+    and the sign-in entry) names this script, so it is built here once.
+    """
+    return exe_path.parent / LAUNCH_SCRIPT_NAME
+
+
 def uninstaller_path(install_dir: Path) -> Path:
     """Return where the registered uninstaller copy lives under an install."""
     return install_dir / UNINSTALLER_SUBDIR / UNINSTALLER_NAME
@@ -94,7 +106,7 @@ def desktop_link() -> Path:
 
 
 def start_menu_link() -> Path | None:
-    """Return the Start Menu shortcut path, or None when APPDATA is unset."""
+    """Return the Start Menu shortcut path; None when APPDATA is unset."""
     appdata = os.environ.get(ENV_APPDATA)
     if not appdata:
         return None
@@ -143,7 +155,7 @@ def original_installer_exe(
     """Return the setup executable the user actually launched.
 
     Under a Nuitka onefile build ``sys.executable`` is the unpacked temporary
-    bootstrap rather than the launcher, and registering that as the uninstaller
+    bootstrap rather than the launcher; registering that as the uninstaller
     would record a path that disappears when the process exits. The real
     launcher is exposed through NUITKA_ONEFILE_BINARY and as ``sys.argv[0]``,
     so those are preferred and ``sys.executable`` is the last resort.
@@ -191,7 +203,7 @@ def running_from_inside(install_dir: Path) -> bool:
 
 
 def directory_size_kb(path: Path) -> int | None:
-    """Return the total size of a directory in KiB, or None when unreadable.
+    """Return the total size of a directory in KiB; None when unreadable.
 
     A path that is not a directory walks to nothing and reports zero, which is
     the honest answer for an install that is not there.

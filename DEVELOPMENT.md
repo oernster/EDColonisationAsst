@@ -126,6 +126,14 @@ script rather than the executable alone.
    imports unresolvable. Compiling from the root also gives the payload one
    anchor that holds in both source and compiled runs.
 
+   It also leaves out the Qt the setup program never uses. The setup
+   program reads only `.ico` and `.png` images and makes no network
+   request, so the TLS backends, the SVG icon engine and the PDF and SVG
+   image readers stay out of it, along with the Qt6Pdf and Qt6Svg libraries
+   those readers would bring. Each plugin family is excluded with a flag of its own: Nuitka
+   splits the include option on commas but not the exclude option, so a
+   comma-joined list names a family that does not exist and removes nothing.
+
 On install, the setup program extracts that archive into the install directory,
 resolving every member against the target first, so an entry that would climb
 out of it is refused rather than followed.

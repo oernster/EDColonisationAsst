@@ -304,9 +304,13 @@ test in [tests/installer/](tests/installer) that fails if it does.
   installer's lifetime; the launch is reported rather than assumed. It
   used to swallow any failure to start and return nothing, so a launch that
   never happened looked exactly like one that did and the window closed on
-  it, leaving no application and no explanation.
+  it, leaving no application and no explanation. The executable is given
+  `edca_launch.py` exactly as a shortcut gives it; on its own the renamed
+  interpreter starts, sits idle and never brings EDCA up, so an install
+  missing the script is refused rather than started.
   `test_launch_starts_the_app_detached_in_its_own_directory`,
   `test_launch_reports_a_start_the_system_refused`,
+  `test_launch_refuses_an_install_with_no_launch_script`,
   `test_launch_reports_a_missing_executable_without_trying`.
 - **Neither terminate ends a process tree.** The tree flag ends the target
   plus everything Windows considers descended from it, decided from a

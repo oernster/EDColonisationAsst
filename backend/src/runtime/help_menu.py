@@ -100,7 +100,7 @@ _OPEN_SOURCE_CREDITS: tuple[tuple[str, str, str], ...] = (
     ("websockets", "BSD-3-Clause", "shipped with the ASGI server"),
     ("python-dotenv", "BSD-3-Clause", "environment configuration"),
     ("python-multipart", "Apache-2.0", "form parsing"),
-    ("Nuitka", "Apache-2.0", "runtime packaging"),
+    ("Nuitka", "Apache-2.0", "compiles the setup program"),
     ("React", "MIT", "web UI framework"),
     ("MUI (Material UI)", "MIT", "web UI components"),
     ("Emotion", "MIT", "web UI styling"),

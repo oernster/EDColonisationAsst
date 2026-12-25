@@ -131,6 +131,7 @@ APP_FILES = (
     "VERSION",
     "BUILD_ID",
     "LICENSE",
+    "LICENSE-GPL-3.0.txt",
     f"{APP_SHORT_NAME}.ico",
     f"{APP_SHORT_NAME}.png",
     LAUNCH_SCRIPT_NAME,

@@ -56,6 +56,7 @@ ICON_FILE = PROJECT_ROOT / "EDColonisationAsst.ico"
 VERSION_FILE = PROJECT_ROOT / "VERSION"
 BUILD_ID_FILE = PROJECT_ROOT / "BUILD_ID"
 LICENSE_FILE = PROJECT_ROOT / "LICENSE"
+GPL_FILE = PROJECT_ROOT / "LICENSE-GPL-3.0.txt"
 
 BUILD_DIR = PROJECT_ROOT / "build"
 PAYLOAD_DIR = BUILD_DIR / "payload"
@@ -86,6 +87,7 @@ PAYLOAD_FILES = (
     "EDColonisationAsst.ico",
     "EDColonisationAsst.png",
     "LICENSE",
+    "LICENSE-GPL-3.0.txt",
     "VERSION",
 )
 
@@ -297,6 +299,8 @@ def build_installer() -> None:
 
     if LICENSE_FILE.exists():
         nuitka_args.append(f"--include-data-file={LICENSE_FILE}=LICENSE")
+    # The LGPL builds on the GPL, so its text has to travel with it.
+    nuitka_args.append(f"--include-data-file={GPL_FILE}={GPL_FILE.name}")
     if VERSION_FILE.exists():
         nuitka_args.append(f"--include-data-file={VERSION_FILE}=VERSION")
     if BUILD_ID_FILE.exists():

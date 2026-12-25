@@ -454,7 +454,8 @@ useful, a donation supports its maintenance and continued development.
 ## Licence
 
 EDCA is free software under the GNU Lesser General Public Licence v3.0; see
-[`LICENSE`](LICENSE).
+[`LICENSE`](LICENSE). The GNU GPL v3.0 it builds on is in
+[`LICENSE-GPL-3.0.txt`](LICENSE-GPL-3.0.txt).
 
 Elite Dangerous is a trademark of Frontier Developments plc. This tool is not
 affiliated with Frontier.

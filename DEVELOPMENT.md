@@ -81,7 +81,7 @@ still compiled with Nuitka; only the application stopped being.
 - Copies `pythonw.exe` to `EDColonisationAsst.exe`, so the taskbar and the tray
   carry the application's own name rather than the interpreter's.
 - Stages the application beside it: `backend/src`, the built `frontend/dist`,
-  the icons, `LICENSE`, `VERSION`, `BUILD_ID` and
+  the icons, `LICENSE`, `LICENSE-GPL-3.0.txt`, `VERSION`, `BUILD_ID` and
   [edca_launch.py](edca_launch.py).
 - Writes `dist-runtime/edca-runtime.zip`.
 
@@ -110,8 +110,8 @@ script rather than the executable alone.
 
 1. Requires `dist-runtime/edca-runtime.zip` (fails fast with a hint to run
    `python buildexe.py` first).
-2. Stages a small payload under `build/payload/`: the icons, `LICENSE` and
-   `VERSION`. That is what the SETUP PROGRAM itself reads; the application
+2. Stages a small payload under `build/payload/`: the icons, `LICENSE`,
+   `LICENSE-GPL-3.0.txt` and `VERSION`. That is what the SETUP PROGRAM itself reads; the application
    is not in it.
 3. Compiles the PySide6 installer package with Nuitka (onefile) from the
    root entry point [installer_main.py](installer_main.py), with

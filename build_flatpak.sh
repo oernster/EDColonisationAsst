@@ -417,7 +417,7 @@ modules:
       - mkdir -p ${STAGED_DIR}/backend ${STAGED_DIR}/frontend
       - cp -r backend/src ${STAGED_DIR}/backend/src
       - cp -r frontend/dist ${STAGED_DIR}/frontend/dist
-      - cp VERSION BUILD_ID LICENSE ${STAGED_DIR}/
+      - cp VERSION BUILD_ID LICENSE LICENSE-GPL-3.0.txt ${STAGED_DIR}/
       # The tray resolves its icon from the project root by this exact name.
       - cp EDColonisationAsst.ico EDColonisationAsst.png ${STAGED_DIR}/
       - install -Dm644 packaging/icons/edca_16.png  /app/share/icons/hicolor/16x16/apps/${APP_ID}.png
@@ -430,6 +430,7 @@ modules:
       - install -Dm644 packaging/${APP_ID}.desktop /app/share/applications/${APP_ID}.desktop
       - install -Dm644 packaging/${APP_ID}.metainfo.xml /app/share/metainfo/${APP_ID}.metainfo.xml
       - install -Dm644 LICENSE /app/share/licenses/${APP_ID}/LICENSE
+      - install -Dm644 LICENSE-GPL-3.0.txt /app/share/licenses/${APP_ID}/LICENSE-GPL-3.0.txt
     sources:
       - type: file
         path: VERSION
@@ -437,6 +438,8 @@ modules:
         path: BUILD_ID
       - type: file
         path: LICENSE
+      - type: file
+        path: LICENSE-GPL-3.0.txt
       - type: file
         path: EDColonisationAsst.ico
       - type: file
